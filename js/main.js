@@ -14,7 +14,7 @@
   var menus = document.querySelectorAll('.has-menu > .navlink');
   menus.forEach(function (label) {
     label.addEventListener('click', function (e) {
-      if (window.matchMedia('(max-width: 760px)').matches) {
+      if (window.matchMedia('(max-width: 1024px)').matches) {
         e.preventDefault();
         label.parentElement.classList.toggle('open');
       }

@@ -9,57 +9,90 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=9">
+<link rel="stylesheet" href="css/styles.css?v=16">
 </head>
 <body>
 
 <!-- ===== HEADER ===== -->
 <header class="site-header">
   <div class="container nav">
-    <a class="logo" href="index.html"><img src="assets/logo.png" alt="PDB Expo"></a>
+    <a class="brand" href="index.html">
+      <img src="assets/logo-star.png" alt="PDB Expo">
+      <span class="brand-txt">
+        <b>PDB EXPO</b>
+        <i><span class="accent">INTERNATIONAL</span> SUMMIT &amp; EXPO</i>
+        <em>IN ASIA-PACIFIC</em>
+      </span>
+    </a>
 
     <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
 
     <ul class="nav-links" id="navLinks">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="about.html">About</a></li>
+      <li><a class="" href="index.html">Home</a></li>
 
       <li class="has-menu">
-        <span class="navlink active">Championships &amp; Showcases <i class="caret"></i></span>
+        <span class="navlink">About <i class="caret"></i></span>
         <ul class="dropdown">
-          <li class="sub">Dent Masters Championship™</li>
-          <li><a href="championships.html#individual">Individual Championship</a></li>
-          <li><a href="championships.html#tag-team">Tag Team Championship</a></li>
-          <li class="sub">Showcase</li>
-          <li><a href="championships.html#showcase">Paint &amp; Surface Innovation Showcase™</a></li>
+          <li><a href="about.html#about-pdb">About PDB Expo</a></li>
+          <li><a href="about.html#overview">Event Overview</a></li>
         </ul>
       </li>
 
       <li class="has-menu">
-        <span class="navlink">Expo <i class="caret"></i></span>
+        <span class="navlink active">Championship <i class="caret"></i></span>
         <ul class="dropdown">
-          <li><a href="expo.html#floorplan">Floorplan</a></li>
+          <li><a href="championships.html#individual">Individual Championship</a></li>
+          <li><a href="championships.html#tag-team">Tag Team Championship</a></li>
+          <li><a href="championships.html#showcase">Paint &amp; Surface Showcase</a></li>
+        </ul>
+      </li>
+
+      <li class="has-menu">
+        <span class="navlink">Exhibitors <i class="caret"></i></span>
+        <ul class="dropdown">
+          <li><a href="expo.html#booth">Exhibitor Packages</a></li>
+          <li><a href="expo.html#floorplan">Floor Plan</a></li>
           <li><a href="expo.html#directory">Exhibitor Directory</a></li>
-          <li><a href="expo.html#booth">Buy a Booth</a></li>
-          <li><a href="expo.html#sponsorships">Sponsorships</a></li>
         </ul>
       </li>
 
       <li class="has-menu">
         <span class="navlink">Summit <i class="caret"></i></span>
         <ul class="dropdown">
-          <li><a href="summit.html#business">Business &amp; Marketing</a></li>
-          <li><a href="summit.html#ai">AI for Your Business</a></li>
-          <li><a href="summit.html#ida">IDA Education Track</a></li>
-          <li><a href="summit.html#tools">Tools of the Trade</a></li>
-          <li><a href="summit.html#pdr">PDR Showcase</a></li>
+          <li><a href="summit.html#tools">Technical Workshops</a></li>
+          <li><a href="summit.html#business">Business Education</a></li>
         </ul>
       </li>
 
-      <li><a href="contact.html">Contact</a></li>
-      <li><a class="btn btn-red btn-register" href="register.html">Register Now</a></li>
+      <li class="has-menu">
+        <span class="navlink">Sponsors <i class="caret"></i></span>
+        <ul class="dropdown">
+          <li><a href="expo.html#sponsorships">Sponsorship Opportunities</a></li>
+          <li><a href="contact.html#sponsor-inquiry">Sponsorship Inquiry</a></li>
+        </ul>
+      </li>
+
+      <li class="has-menu">
+        <span class="navlink">Info <i class="caret"></i></span>
+        <ul class="dropdown">
+          <li><a href="schedule.html">Event Schedule</a></li>
+          <li><a href="venue.html">Venue &amp; Travel</a></li>
+          <li><a href="faq.html">Frequently Asked Questions</a></li>
+          <li><a href="contact.html">Contact Us</a></li>
+        </ul>
+      </li>
+
+      <li class="has-menu reg">
+        <a class="btn btn-red btn-register navlink" href="register.html">Register Now <i class="caret"></i></a>
+        <ul class="dropdown dropdown-right">
+          <li><a href="register.html#general">General Admission</a></li>
+          <li><a href="register.html#education">Education Passes</a></li>
+          <li><a href="register.html#championship">Championship Registration</a></li>
+          <li><a href="register.html#exhibitor">Exhibitor Registration</a></li>
+        </ul>
+      </li>
     </ul>
   </div>
 </header>
@@ -234,6 +267,6 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=4"></script>
+<script src="js/main.js?v=5"></script>
 </body>
 </html>

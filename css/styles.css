@@ -73,6 +73,12 @@ a{color:inherit;text-decoration:none}
 .dropdown a{display:block;padding:9px 12px;border-radius:8px;font-size:13px;letter-spacing:.4px;text-transform:none;color:#c4cdda}
 .dropdown a:hover{background:rgba(216,32,58,.14);color:#fff}
 .dropdown .sub{font-size:11px;color:var(--muted);padding:8px 12px 2px;text-transform:uppercase;letter-spacing:1px}
+.dropdown-right{left:auto;right:0}
+/* Register Now keeps its button look while also being a dropdown parent */
+.nav-links .reg{margin-left:6px}
+.nav-links .reg > .navlink{color:#fff}
+.nav-links .reg > .navlink:hover{color:#fff}
+.nav-links .reg .caret{opacity:.85}
 
 /* Mobile nav button */
 .hamburger{display:none;margin-left:auto;width:44px;height:44px;border:1px solid var(--line);
@@ -311,6 +317,19 @@ a{color:inherit;text-decoration:none}
 .tier h3{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:19px;letter-spacing:.5px}
 .tier .price{font-family:'Oswald',sans-serif;font-weight:700;font-size:34px;margin:10px 0 2px;color:#fff}
 .tier .price span{font-size:14px;color:var(--muted);font-weight:500}
+.tier .price.price-tba{font-size:19px;color:#aeb8c8;letter-spacing:.3px}
+.tier .price.price-tba span{display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.fineprint{color:var(--muted);font-size:12px;max-width:620px;margin-left:auto;margin-right:auto}
+/* FAQ accordion */
+.faq{max-width:820px;margin:34px auto 0;display:grid;gap:12px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 18px}
+.faq summary{cursor:pointer;list-style:none;padding:16px 0;font-family:'Oswald',sans-serif;text-transform:uppercase;
+  letter-spacing:.4px;font-size:15px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--red);font-size:22px;font-weight:700;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq p{color:#c2ccdb;font-size:14.5px;line-height:1.6;margin:0 0 16px}
+.faq a{color:var(--red)}
 .tier .feat{list-style:none;margin:18px 0 24px;display:grid;gap:11px}
 .tier .feat li{display:flex;gap:9px;color:#c2ccdb;font-size:13.5px;align-items:flex-start}
 .tier .feat li::before{content:"✓";color:var(--red);font-weight:700}
@@ -383,7 +402,7 @@ a{color:inherit;text-decoration:none}
   .foot-grid{grid-template-columns:1fr 1fr}
   .hero-skyline{width:100%;opacity:.34}
 }
-@media(max-width:760px){
+@media(max-width:1024px){
   .hamburger{display:flex}
   .nav-links{position:fixed;inset:72px 0 auto 0;background:var(--bg-2);flex-direction:column;
     align-items:stretch;gap:2px;padding:14px 18px;border-bottom:1px solid var(--line);

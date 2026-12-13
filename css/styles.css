@@ -515,9 +515,19 @@ a{color:inherit;text-decoration:none}
 @media(max-width:760px){
   .brand-txt em{display:none}
   .brand img{height:46px}
-  .hero2 .h2-city{width:100%;opacity:.9;-webkit-mask-image:none;mask-image:none}
-  .h2-right{display:none}
-  .hero2::after{background:linear-gradient(180deg,rgba(6,8,13,.55) 0%,rgba(6,8,13,.42) 50%,rgba(6,8,13,.8) 100%)}
+  /* Top-align the hero text so the title sits over the open sky, not the buildings */
+  .hero2{align-items:flex-start;min-height:600px}
+  .hero2-inner{z-index:3;padding-top:28px;padding-bottom:0}
+  .h2-lead{margin-top:16px}
+  .h2-cta{margin-top:24px}
+  .hero2 .h2-city{width:100%;opacity:.92;object-position:left top;-webkit-mask-image:none;mask-image:none}
+  /* Secondary expo image: diagonal wedge across the lower portion of the hero */
+  .h2-right{display:block;position:absolute;left:0;right:0;bottom:0;top:auto;width:100%;height:40%;
+    opacity:1;z-index:2;-webkit-mask-image:none;mask-image:none;
+    -webkit-clip-path:polygon(0 42%,100% 0,100% 100%,0 100%);
+            clip-path:polygon(0 42%,100% 0,100% 100%,0 100%)}
+  .h2-right img{object-position:center 35%}
+  .hero2::after{z-index:1;background:linear-gradient(180deg,rgba(6,8,13,.42) 0%,rgba(6,8,13,.32) 38%,rgba(6,8,13,.7) 100%)}
   .feat-row .container{grid-template-columns:1fr}
   .feat{border-left:0;border-top:1px solid rgba(140,175,255,.18);padding:14px 10px}
   .feat:first-child{border-top:0}

@@ -524,8 +524,8 @@ a{color:inherit;text-decoration:none}
   /* Secondary expo image: diagonal wedge across the lower portion of the hero */
   .h2-right{display:block;position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;
     opacity:1;z-index:2;-webkit-mask-image:none;mask-image:none;
-    -webkit-clip-path:polygon(100% 50%,100% 100%,0 100%,0 75%);
-            clip-path:polygon(100% 50%,100% 100%,0 100%,0 75%)}
+    -webkit-clip-path:polygon(100% 50%,100% 100%,25% 100%);
+            clip-path:polygon(100% 50%,100% 100%,25% 100%)}
   .h2-right img{object-position:center 60%}
   .hero2::after{z-index:1;background:linear-gradient(180deg,rgba(6,8,13,.42) 0%,rgba(6,8,13,.32) 38%,rgba(6,8,13,.7) 100%)}
   .feat-row .container{grid-template-columns:1fr}

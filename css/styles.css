@@ -470,6 +470,10 @@ a{color:inherit;text-decoration:none}
 .feat svg{width:46px;height:46px;flex:0 0 auto;stroke:#fff;fill:none;stroke-width:1.5}
 .feat span{font-family:'Oswald',sans-serif;font-weight:600;text-transform:uppercase;font-size:14px;line-height:1.18;color:#eef2f8}
 .feat .accent{color:#3fb3ff}
+/* Championship emblem (inline SVG from tools/gen_emblem.py) replaces the line icon */
+.feat svg.feat-emblem{width:100px;height:auto;aspect-ratio:492/534;fill:none;stroke:none;stroke-width:1;
+  margin:-14px 0;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.feat-champ{gap:12px}
 
 /* ---- 3 IMAGE CARDS ---- */
 .cards3{background:linear-gradient(180deg,#081744,#0a1c52)}
@@ -533,4 +537,5 @@ a{color:inherit;text-decoration:none}
   .feat-row .container{grid-template-columns:1fr}
   .feat{border-left:0;border-top:1px solid rgba(140,175,255,.18);padding:14px 10px}
   .feat:first-child{border-top:0}
+  .feat svg.feat-emblem{width:84px;margin:-10px -8px -10px -22px}
 }

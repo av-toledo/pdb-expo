@@ -1,34 +1,57 @@
 #!/usr/bin/env python3
-"""International PDR Championship emblem (hand-built vector, not AI).
+"""Feature-row emblems for the PDB Expo home page (hand-built vector, not AI).
 
-Matches the PDB Expo poster emblem: gold trophy on top, glossy gold laurel
-wreath, white "INTERNATIONAL", big silver "PDR", arched red ribbon with gold
-"CHAMPIONSHIP", three gold stars. No sparkle/gleam effects.
+Style matches the poster's championship emblem: gold icon on top with a soft
+gleam, glossy gold laurel wreath, white top line, big silver word, arched red
+ribbon with gold lettering, three gold stars.
 
-Coordinates are a 1000-unit grid laid over the poster emblem.
+Four emblems: championship, workshops, exhibition, networking.
 
 Usage:
-  python3 tools/gen_emblem.py site              # inject inline SVG into index.html
-  python3 tools/gen_emblem.py preview OUT.svg   # standalone file for review
+  python3 tools/gen_emblem.py png        # render assets/emblems/*.png (needs Google Chrome)
+  python3 tools/gen_emblem.py svg OUTDIR # write the source SVGs for review
 
-Site mode inlines the SVG (between the emblem:start/end markers) so the
-lettering uses the page's web fonts (Montserrat Black Italic, loaded in
-index.html with only the letters needed). All ids are prefixed "em-".
+The PNGs are what the site uses: lettering is baked in, so the emblems look
+identical in every browser (no web-font or text-rendering differences).
+Rendering uses headless Chrome with a throwaway profile and loads Montserrat
+Black Italic from Google Fonts.
 """
 import math
 import pathlib
-import re
+import shutil
+import subprocess
 import sys
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-P = "em-"
+OUT_DIR = ROOT / "assets" / "emblems"
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 FONT = "'Montserrat', 'Arial Black', sans-serif"
-VB = (8, 4, 984, 986)          # crop: x, y, w, h (top room for the trophy gleam)
+VB = (8, 4, 984, 986)          # crop: x, y, w, h (top room for the gleam)
+PNG_W = 300                     # output width (3x the ~100px display size)
 
 # wreath
 WX, WY, WR = 497, 578, 392
 LEAF = "M0,0 C18,-34 74,-38 112,0 C74,38 18,34 0,0 Z"          # almond leaf, points along +x
 LEAF_HI = "M10,-4 C30,-26 72,-28 102,-2 C72,-12 34,-12 10,-4 Z"    # glossy highlight on upper half
+
+# Light rays for the gleam: (angle deg, length, base width, opacity)
+RAYS = [(-90, 96, 7, .8), (-62, 84, 5, .6), (-118, 84, 5, .6), (-38, 70, 4, .45),
+        (-142, 70, 4, .45), (-14, 104, 5, .55), (-166, 104, 5, .55), (-76, 58, 3, .4),
+        (-104, 58, 3, .4), (-26, 48, 3, .35), (-154, 48, 3, .35), (-50, 40, 2.5, .3),
+        (-130, 40, 2.5, .3)]
+
+# What each emblem says. sub/big: (text, font-size, textLength)
+EMBLEMS = {
+    "championship": dict(icon="trophy", sub=("INTERNATIONAL", 84, 556), big=("PDR", 196, 540),
+                         ribbon=("CHAMPIONSHIP", 128, 826), label="International PDR Championship"),
+    "workshops": dict(icon="gear", sub=("TECHNICAL", 88, 420), big=("WORKSHOPS", 150, 640),
+                      ribbon=("INCLUDING AI", 128, 800), label="Technical Workshops (Including AI)"),
+    "exhibition": dict(icon="globe", sub=("GLOBAL TOOL &", 84, 556), big=("PRODUCT", 160, 610),
+                       ribbon=("EXHIBITION", 128, 760), label="Global Tool & Product Exhibition"),
+    "networking": dict(icon="people", sub=("NETWORKING WITH", 80, 600), big=("INDUSTRY", 156, 620),
+                       ribbon=("LEADERS", 128, 600), label="Networking With Industry Leaders"),
+}
 
 
 def f(v):
@@ -40,19 +63,22 @@ def wpt(theta, r=WR):
     return WX + r * math.cos(t), WY + r * math.sin(t)
 
 
+def leaf(x, y, ang, sc):
+    return f'<use href="#leaf" transform="translate({f(x)},{f(y)}) rotate({f(ang)}) scale({sc:.3f})"/>'
+
+
 def branch(start, end):
     """Laurel branch along the wreath circle from start to end angle (deg)."""
     step = 1 if end > start else -1
     pts = [wpt(start + (end - start) * i / 90) for i in range(91)]
     d = "M" + " L".join(f"{f(x)},{f(y)}" for x, y in pts)
-    stem = f'<path d="{d}" fill="none" stroke="url(#{P}gold)" stroke-width="9" stroke-linecap="round"/>'
+    stem = f'<path d="{d}" fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/>'
     n = 13
     inner, outer = [], []
     for i in range(n):
         fr = i / (n - 1)
         th = start + (end - start) * (0.03 + 0.93 * fr)
         tang = th + 90 * step                       # direction toward the tip
-        x, y = wpt(th)
         s_out = 1.08 - 0.14 * fr
         s_in = 0.92 - 0.14 * fr
         xo, yo = wpt(th, WR + 2)
@@ -65,10 +91,6 @@ def branch(start, end):
     return "".join(inner) + stem + "".join(outer)
 
 
-def leaf(x, y, ang, sc):
-    return (f'<use href="#{P}leaf" transform="translate({f(x)},{f(y)}) rotate({f(ang)}) scale({sc:.3f})"/>')
-
-
 def star(cx, cy, r, rot=-90):
     p = []
     for i in range(10):
@@ -78,127 +100,251 @@ def star(cx, cy, r, rot=-90):
     return "M" + " L".join(p) + " Z"
 
 
-# Light rays fanning out of the trophy cup: (angle deg, length, base width, opacity)
-RAYS = [(-90, 96, 7, .8), (-62, 84, 5, .6), (-118, 84, 5, .6), (-38, 70, 4, .45),
-        (-142, 70, 4, .45), (-14, 104, 5, .55), (-166, 104, 5, .55), (-76, 58, 3, .4),
-        (-104, 58, 3, .4), (-26, 48, 3, .35), (-154, 48, 3, .35), (-50, 40, 2.5, .3),
-        (-130, 40, 2.5, .3)]
-
-
-def rays(cx, cy):
-    """Thin tapered rays from cx,cy (soft lens-flare look)."""
+def rays(cx, cy, scale=1.0):
     out = []
     for ang, ln, w, op in RAYS:
         a = math.radians(ang)
+        ln *= scale
         px, py = -math.sin(a) * w / 2, math.cos(a) * w / 2
         tx, ty = cx + math.cos(a) * ln, cy + math.sin(a) * ln
         out.append(f'<path d="M{f(cx + px)},{f(cy + py)} L{f(tx)},{f(ty)} L{f(cx - px)},{f(cy - py)} Z" fill="#fff8de" opacity="{op}"/>')
     return "".join(out)
 
 
-def build(mode):
-    vb = " ".join(str(v) for v in VB)
-    cls = ' class="feat-emblem"' if mode == "site" else f' width="{VB[2]}" height="{VB[3]}"'
-    txt = f'font-family="{FONT}" font-weight="900" font-style="italic"'
-    return f'''<svg{cls} xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" role="img" aria-label="International PDR Championship">
-<defs>
-  <radialGradient id="{P}bg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#0a1a4a" stop-opacity=".95"/><stop offset=".75" stop-color="#071236" stop-opacity=".8"/><stop offset="1" stop-color="#050c26" stop-opacity="0"/></radialGradient>
-  <linearGradient id="{P}gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2a6"/><stop offset=".35" stop-color="#ffd23c"/><stop offset=".7" stop-color="#e79b06"/><stop offset="1" stop-color="#a45c00"/></linearGradient>
-  <linearGradient id="{P}goldH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a86200"/><stop offset=".16" stop-color="#f0ac12"/><stop offset=".36" stop-color="#fff0a0"/><stop offset=".52" stop-color="#ffd43e"/><stop offset=".78" stop-color="#e49706"/><stop offset="1" stop-color="#8f5000"/></linearGradient>
-  <linearGradient id="{P}leafG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b0"/><stop offset=".38" stop-color="#ffd23a"/><stop offset=".72" stop-color="#eaa008"/><stop offset="1" stop-color="#a85e00"/></linearGradient>
-  <linearGradient id="{P}silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".46" stop-color="#f2f4f8"/><stop offset=".56" stop-color="#bcc3cf"/><stop offset=".8" stop-color="#d3d8e0"/><stop offset="1" stop-color="#9aa3b2"/></linearGradient>
-  <linearGradient id="{P}white" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe7f7"/></linearGradient>
-  <linearGradient id="{P}red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3b30"/><stop offset=".5" stop-color="#e3101c"/><stop offset="1" stop-color="#a00611"/></linearGradient>
-  <linearGradient id="{P}redDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c0a12"/><stop offset="1" stop-color="#55030a"/></linearGradient>
-  <linearGradient id="{P}champ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbd0"/><stop offset=".4" stop-color="#ffe14a"/><stop offset=".7" stop-color="#ffc400"/><stop offset="1" stop-color="#f08f00"/></linearGradient>
-  <filter id="{P}sh" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity=".6"/></filter>
-  <radialGradient id="{P}halo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd36a" stop-opacity=".85"/><stop offset=".35" stop-color="#ffa51f" stop-opacity=".45"/><stop offset=".7" stop-color="#ff8a00" stop-opacity=".1"/><stop offset="1" stop-color="#ff8a00" stop-opacity="0"/></radialGradient>
-  <radialGradient id="{P}core" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffffff" stop-opacity="1"/><stop offset=".18" stop-color="#fffbe6" stop-opacity=".95"/><stop offset=".45" stop-color="#ffe08a" stop-opacity=".5"/><stop offset=".75" stop-color="#ffb43a" stop-opacity=".15"/><stop offset="1" stop-color="#ffa000" stop-opacity="0"/></radialGradient>
-  <filter id="{P}blurR" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><feGaussianBlur stdDeviation="1.4"/></filter>
-  <filter id="{P}blur" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><feGaussianBlur stdDeviation="6"/></filter>
-  <filter id="{P}blurS" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><feGaussianBlur stdDeviation="2.5"/></filter>
-  <g id="{P}leaf"><path d="{LEAF}" fill="url(#{P}leafG)" stroke="#9a5600" stroke-width="2.2" stroke-opacity=".7"/><path d="{LEAF_HI}" fill="#fffbe0" opacity=".55"/></g>
-  <path id="{P}champPath" d="M88,812 Q500,756 912,812"/>
-</defs>
+def gleam(cx, cy, scale=1.0):
+    """Soft bloom with fine rays (the poster's trophy light)."""
+    return (f'<g filter="url(#blurR)">{rays(cx, cy, scale)}</g>'
+            f'<ellipse cx="{cx}" cy="{cy}" rx="{98 * scale:.0f}" ry="{80 * scale:.0f}" fill="url(#core)"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="{12 * scale:.0f}" fill="#ffffff" filter="url(#blurS)"/>')
 
-<circle cx="500" cy="560" r="360" fill="url(#{P}bg)"/>
 
-<!-- laurel wreath -->
-<g filter="url(#{P}sh)">
-  {branch(97, 236)}
-  {branch(83, -56)}
-</g>
+# ---------------------------------------------------------------- top icons
+# Each icon sits in roughly x 330-670, y 40-390 and returns (under, over):
+# "under" is drawn with a drop shadow, "over" (gleam/shine) on top of it.
 
-<!-- trophy gleam: warm light behind the cup -->
-<ellipse cx="500" cy="96" rx="185" ry="135" fill="url(#{P}halo)"/>
-<!-- trophy -->
-<g filter="url(#{P}sh)">
-  <path d="M410,112 C352,96 322,112 330,150 C338,196 384,236 436,262" fill="none" stroke="url(#{P}goldH)" stroke-width="15" stroke-linecap="round"/>
-  <path d="M590,112 C648,96 678,112 670,150 C662,196 616,236 564,262" fill="none" stroke="url(#{P}goldH)" stroke-width="15" stroke-linecap="round"/>
-  <circle cx="438" cy="266" r="8" fill="url(#{P}gold)"/>
-  <circle cx="562" cy="266" r="8" fill="url(#{P}gold)"/>
-  <path d="M400,100 H600 C600,196 560,254 500,264 C440,254 400,196 400,100 Z" fill="url(#{P}goldH)" stroke="#8f5000" stroke-width="2"/>
-  <ellipse cx="500" cy="100" rx="100" ry="15" fill="url(#{P}gold)" stroke="#8f5000" stroke-width="2"/>
+def icon_trophy():
+    under = '''
+  <path d="M410,112 C352,96 322,112 330,150 C338,196 384,236 436,262" fill="none" stroke="url(#goldH)" stroke-width="15" stroke-linecap="round"/>
+  <path d="M590,112 C648,96 678,112 670,150 C662,196 616,236 564,262" fill="none" stroke="url(#goldH)" stroke-width="15" stroke-linecap="round"/>
+  <circle cx="438" cy="266" r="8" fill="url(#gold)"/>
+  <circle cx="562" cy="266" r="8" fill="url(#gold)"/>
+  <path d="M400,100 H600 C600,196 560,254 500,264 C440,254 400,196 400,100 Z" fill="url(#goldH)" stroke="#8f5000" stroke-width="2"/>
+  <ellipse cx="500" cy="100" rx="100" ry="15" fill="url(#gold)" stroke="#8f5000" stroke-width="2"/>
   <ellipse cx="500" cy="101" rx="88" ry="8" fill="#9a5a00" opacity=".55"/>
-  <path d="M486,262 H514 L510,298 H490 Z" fill="url(#{P}goldH)"/>
-  <ellipse cx="500" cy="300" rx="24" ry="9" fill="url(#{P}gold)" stroke="#8f5000" stroke-width="1.5"/>
-  <path d="M484,306 H516 C520,326 538,338 562,344 H438 C462,338 480,326 484,306 Z" fill="url(#{P}goldH)" stroke="#8f5000" stroke-width="1.5"/>
-  <rect x="424" y="344" width="152" height="40" rx="5" fill="url(#{P}goldH)" stroke="#8f5000" stroke-width="2"/>
-  <rect x="424" y="344" width="152" height="9" rx="4" fill="#fff0a0" opacity=".5"/>
-</g>
+  <path d="M486,262 H514 L510,298 H490 Z" fill="url(#goldH)"/>
+  <ellipse cx="500" cy="300" rx="24" ry="9" fill="url(#gold)" stroke="#8f5000" stroke-width="1.5"/>
+  <path d="M484,306 H516 C520,326 538,338 562,344 H438 C462,338 480,326 484,306 Z" fill="url(#goldH)" stroke="#8f5000" stroke-width="1.5"/>
+  <rect x="424" y="344" width="152" height="40" rx="5" fill="url(#goldH)" stroke="#8f5000" stroke-width="2"/>
+  <rect x="424" y="344" width="152" height="9" rx="4" fill="#fff0a0" opacity=".5"/>'''
+    over = ('<path d="M450,116 C447,172 462,218 490,246" fill="none" stroke="#fffbe6" stroke-width="15" '
+            'stroke-linecap="round" opacity=".5" filter="url(#blurS)"/>'
+            '<path d="M404,106 Q500,124 596,106" fill="none" stroke="#fff6c8" stroke-width="3" opacity=".7"/>'
+            + gleam(500, 94))
+    return under, over, (500, 96)
 
-<!-- trophy gleam: shine on the cup, light glowing out of its mouth -->
-<path d="M450,116 C447,172 462,218 490,246" fill="none" stroke="#fffbe6" stroke-width="15" stroke-linecap="round" opacity=".5" filter="url(#{P}blurS)"/>
-<path d="M404,106 Q500,124 596,106" fill="none" stroke="#fff6c8" stroke-width="3" opacity=".7"/>
-<g filter="url(#{P}blurR)">{rays(500, 94)}</g>
-<ellipse cx="500" cy="92" rx="98" ry="80" fill="url(#{P}core)"/>
-<circle cx="500" cy="94" r="12" fill="#ffffff" filter="url(#{P}blurS)"/>
-<!-- INTERNATIONAL -->
-<g filter="url(#{P}sh)">
-  <text x="501" y="470" text-anchor="middle" {txt} font-size="84" textLength="556" lengthAdjust="spacingAndGlyphs" fill="url(#{P}white)">INTERNATIONAL</text>
-</g>
 
-<!-- PDR -->
-<g filter="url(#{P}sh)">
-  <text x="499" y="640" text-anchor="middle" {txt} font-size="196" textLength="540" lengthAdjust="spacingAndGlyphs" fill="url(#{P}silver)" stroke="#5b6475" stroke-width="2" paint-order="stroke">PDR</text>
-</g>
+def gear_path(cx, cy, r_out, r_in, teeth, tooth_frac=0.5):
+    pts = []
+    n = teeth * 4
+    for i in range(n):
+        a = 2 * math.pi * i / n - math.pi / 2
+        phase = i % 4
+        r = r_out if phase in (1, 2) else r_in
+        # widen the tooth slightly at its root
+        da = (math.pi / n) * (0.25 if phase in (1, 2) else -0.25) * (1 if phase in (0, 1) else -1)
+        pts.append((cx + r * math.cos(a + da), cy + r * math.sin(a + da)))
+    return "M" + " L".join(f"{f(x)},{f(y)}" for x, y in pts) + " Z"
 
-<!-- stars -->
-<g filter="url(#{P}sh)">
-  <path d="{star(400, 884, 40)}" fill="url(#{P}gold)" stroke="#9a5600" stroke-width="2"/>
-  <path d="{star(498, 884, 40)}" fill="url(#{P}gold)" stroke="#9a5600" stroke-width="2"/>
-  <path d="{star(596, 884, 40)}" fill="url(#{P}gold)" stroke="#9a5600" stroke-width="2"/>
-</g>
 
-<!-- ribbon -->
-<g filter="url(#{P}sh)">
-  <path d="M74,748 L22,742 L46,804 L20,872 L92,866 Z" fill="url(#{P}redDark)" stroke="url(#{P}gold)" stroke-width="6" stroke-linejoin="round"/>
-  <path d="M926,748 L978,742 L954,804 L980,872 L908,866 Z" fill="url(#{P}redDark)" stroke="url(#{P}gold)" stroke-width="6" stroke-linejoin="round"/>
-  <path d="M52,700 Q500,640 948,700 L960,858 Q500,800 40,858 Z" fill="url(#{P}red)" stroke="url(#{P}gold)" stroke-width="10" stroke-linejoin="round"/>
+def icon_gear():
+    cx, cy = 500, 222
+    under = f'''
+  <path d="{gear_path(cx, cy, 158, 128, 12)}" fill="url(#goldH)" stroke="#8f5000" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="{cx}" cy="{cy}" r="112" fill="none" stroke="#a86200" stroke-width="4" opacity=".6"/>
+  <circle cx="{cx}" cy="{cy}" r="96" fill="url(#navy)" stroke="url(#gold)" stroke-width="7"/>
+  <g stroke="url(#gold)" stroke-width="6" stroke-linecap="round">
+    <path d="M462,160 V146 M500,160 V146 M538,160 V146 M462,284 V298 M500,284 V298 M538,284 V298"/>
+    <path d="M438,184 H424 M438,222 H424 M438,260 H424 M562,184 H576 M562,222 H576 M562,260 H576"/>
+  </g>
+  <rect x="438" y="160" width="124" height="124" rx="14" fill="url(#navy)" stroke="url(#gold)" stroke-width="6"/>
+  <text x="502" y="252" text-anchor="middle" font-family="{FONT}" font-weight="900" font-style="italic" font-size="84" fill="url(#gold)">AI</text>'''
+    over = ('<path d="M392,170 C400,130 430,96 470,80" fill="none" stroke="#fffbe6" stroke-width="10" '
+            'stroke-linecap="round" opacity=".45" filter="url(#blurS)"/>' + gleam(588, 118, .8))
+    return under, over, (560, 120)
+
+
+def orbit_front(cx, cy, rx, ry, rot):
+    """Front (lower) half of a rotated ellipse, drawn over the globe."""
+    r = math.radians(rot)
+    pts = []
+    for i in range(41):
+        t = math.pi * i / 40
+        x, y = rx * math.cos(t), ry * math.sin(t)
+        pts.append((cx + x * math.cos(r) - y * math.sin(r), cy + x * math.sin(r) + y * math.cos(r)))
+    return "M" + " L".join(f"{f(x)},{f(y)}" for x, y in pts)
+
+
+def icon_globe():
+    cx, cy, r = 500, 214, 148
+    under = f'''
+  <ellipse cx="{cx}" cy="{cy}" rx="214" ry="58" fill="none" stroke="url(#goldH)" stroke-width="10" transform="rotate(-18 {cx} {cy})"/>
+  <circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#globe)" stroke="#8f5000" stroke-width="2.5"/>
+  <g fill="none" stroke="#9a5a00" stroke-width="4" opacity=".75">
+    <ellipse cx="{cx}" cy="{cy}" rx="{r * .42:.0f}" ry="{r}"/>
+    <ellipse cx="{cx}" cy="{cy}" rx="{r * .8:.0f}" ry="{r}"/>
+    <path d="M{cx},{cy - r} V{cy + r}"/>
+    <path d="M{cx - r},{cy} H{cx + r}"/>
+    <path d="M{cx - r * .87:.0f},{cy - r * .5:.0f} Q{cx},{cy - r * .38:.0f} {cx + r * .87:.0f},{cy - r * .5:.0f}"/>
+    <path d="M{cx - r * .87:.0f},{cy + r * .5:.0f} Q{cx},{cy + r * .62:.0f} {cx + r * .87:.0f},{cy + r * .5:.0f}"/>
+  </g>
+  <path d="{orbit_front(cx, cy, 214, 58, -18)}" fill="none" stroke="url(#goldH)" stroke-width="10" stroke-linecap="round"/>'''
+    over = ('<path d="M392,150 C406,108 440,82 476,72" fill="none" stroke="#fffbe6" stroke-width="12" '
+            'stroke-linecap="round" opacity=".5" filter="url(#blurS)"/>' + gleam(586, 102, .8))
+    return under, over, (560, 110)
+
+
+def person(cx, top, s, grad="goldH"):
+    """Head + rounded shoulders; top = top of head, s = scale."""
+    hr = 46 * s
+    hy = top + hr
+    by = hy + hr + 14 * s            # gap between head and shoulders
+    w = 84 * s
+    h = 104 * s
+    ry = h * .78                      # rounded, dome-shaped shoulders
+    body = (f"M{f(cx - w)},{f(by + h)} L{f(cx - w)},{f(by + ry)} "
+            f"A{f(w)},{f(ry)} 0 0 1 {f(cx + w)},{f(by + ry)} L{f(cx + w)},{f(by + h)} Z")
+    return (f'<path d="{body}" fill="url(#{grad})" stroke="#8f5000" stroke-width="2.5"/>'
+            f'<circle cx="{f(cx)}" cy="{f(hy)}" r="{f(hr)}" fill="url(#{grad})" stroke="#8f5000" stroke-width="2.5"/>')
+
+
+def icon_people():
+    under = (person(376, 132, .84, "goldDim") + person(624, 132, .84, "goldDim") + person(500, 70, 1.04))
+    over = ('<path d="M466,102 C468,88 478,80 490,78" fill="none" stroke="#fffbe6" stroke-width="9" '
+            'stroke-linecap="round" opacity=".6" filter="url(#blurS)"/>' + gleam(556, 84, .75))
+    return under, over, (500, 110)
+
+
+ICONS = {"trophy": icon_trophy, "gear": icon_gear, "globe": icon_globe, "people": icon_people}
+
+
+def build(spec):
+    vb = " ".join(str(v) for v in VB)
+    txt = f'font-family="{FONT}" font-weight="900" font-style="italic"'
+    under, over, (hx, hy) = ICONS[spec["icon"]]()
+    sub, sub_size, sub_len = spec["sub"]
+    big, big_size, big_len = spec["big"]
+    rib, rib_size, rib_len = spec["ribbon"]
+    sub_x = 501 + (10 if sub.endswith("&") else 0)
+    big_y = 640 if len(big) <= 4 else 628
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" width="{VB[2]}" height="{VB[3]}" role="img" aria-label="{spec["label"]}">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#0a1a4a" stop-opacity=".95"/><stop offset=".75" stop-color="#071236" stop-opacity=".8"/><stop offset="1" stop-color="#050c26" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2a6"/><stop offset=".35" stop-color="#ffd23c"/><stop offset=".7" stop-color="#e79b06"/><stop offset="1" stop-color="#a45c00"/></linearGradient>
+  <linearGradient id="goldH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a86200"/><stop offset=".16" stop-color="#f0ac12"/><stop offset=".36" stop-color="#fff0a0"/><stop offset=".52" stop-color="#ffd43e"/><stop offset=".78" stop-color="#e49706"/><stop offset="1" stop-color="#8f5000"/></linearGradient>
+  <linearGradient id="goldDim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a4e00"/><stop offset=".3" stop-color="#d99410"/><stop offset=".55" stop-color="#f2c040"/><stop offset="1" stop-color="#7a4400"/></linearGradient>
+  <radialGradient id="globe" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fff4b4"/><stop offset=".35" stop-color="#ffd23c"/><stop offset=".75" stop-color="#e09206"/><stop offset="1" stop-color="#9a5600"/></radialGradient>
+  <radialGradient id="navy" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#1c3a8a"/><stop offset="1" stop-color="#07123a"/></radialGradient>
+  <linearGradient id="leafG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b0"/><stop offset=".38" stop-color="#ffd23a"/><stop offset=".72" stop-color="#eaa008"/><stop offset="1" stop-color="#a85e00"/></linearGradient>
+  <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".46" stop-color="#f2f4f8"/><stop offset=".56" stop-color="#bcc3cf"/><stop offset=".8" stop-color="#d3d8e0"/><stop offset="1" stop-color="#9aa3b2"/></linearGradient>
+  <linearGradient id="white" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe7f7"/></linearGradient>
+  <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3b30"/><stop offset=".5" stop-color="#e3101c"/><stop offset="1" stop-color="#a00611"/></linearGradient>
+  <linearGradient id="redDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c0a12"/><stop offset="1" stop-color="#55030a"/></linearGradient>
+  <linearGradient id="champ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbd0"/><stop offset=".4" stop-color="#ffe14a"/><stop offset=".7" stop-color="#ffc400"/><stop offset="1" stop-color="#f08f00"/></linearGradient>
+  <radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd36a" stop-opacity=".85"/><stop offset=".35" stop-color="#ffa51f" stop-opacity=".45"/><stop offset=".7" stop-color="#ff8a00" stop-opacity=".1"/><stop offset="1" stop-color="#ff8a00" stop-opacity="0"/></radialGradient>
+  <radialGradient id="core" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffffff" stop-opacity="1"/><stop offset=".18" stop-color="#fffbe6" stop-opacity=".95"/><stop offset=".45" stop-color="#ffe08a" stop-opacity=".5"/><stop offset=".75" stop-color="#ffb43a" stop-opacity=".15"/><stop offset="1" stop-color="#ffa000" stop-opacity="0"/></radialGradient>
+  <filter id="sh" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity=".6"/></filter>
+  <filter id="blurS" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><feGaussianBlur stdDeviation="2.5"/></filter>
+  <filter id="blurR" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><feGaussianBlur stdDeviation="1.4"/></filter>
+  <g id="leaf"><path d="{LEAF}" fill="url(#leafG)" stroke="#9a5600" stroke-width="2.2" stroke-opacity=".7"/><path d="{LEAF_HI}" fill="#fffbe0" opacity=".55"/></g>
+  <path id="ribPath" d="M88,812 Q500,756 912,812"/>
+</defs>
+<circle cx="500" cy="560" r="360" fill="url(#bg)"/>
+<g filter="url(#sh)">{branch(97, 236)}{branch(83, -56)}</g>
+<ellipse cx="{hx}" cy="{hy}" rx="185" ry="135" fill="url(#halo)"/>
+<g filter="url(#sh)">{under}
+</g>
+{over}
+<g filter="url(#sh)">
+  <text x="{sub_x}" y="470" text-anchor="middle" {txt} font-size="{sub_size}" textLength="{sub_len}" lengthAdjust="spacingAndGlyphs" fill="url(#white)">{sub.replace("&", "&amp;")}</text>
+</g>
+<g filter="url(#sh)">
+  <text x="499" y="{big_y}" text-anchor="middle" {txt} font-size="{big_size}" textLength="{big_len}" lengthAdjust="spacingAndGlyphs" fill="url(#silver)" stroke="#5b6475" stroke-width="2" paint-order="stroke">{big}</text>
+</g>
+<g filter="url(#sh)">
+  <path d="{star(400, 884, 40)}" fill="url(#gold)" stroke="#9a5600" stroke-width="2"/>
+  <path d="{star(498, 884, 40)}" fill="url(#gold)" stroke="#9a5600" stroke-width="2"/>
+  <path d="{star(596, 884, 40)}" fill="url(#gold)" stroke="#9a5600" stroke-width="2"/>
+</g>
+<g filter="url(#sh)">
+  <path d="M74,748 L22,742 L46,804 L20,872 L92,866 Z" fill="url(#redDark)" stroke="url(#gold)" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M926,748 L978,742 L954,804 L980,872 L908,866 Z" fill="url(#redDark)" stroke="url(#gold)" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M52,700 Q500,640 948,700 L960,858 Q500,800 40,858 Z" fill="url(#red)" stroke="url(#gold)" stroke-width="10" stroke-linejoin="round"/>
   <path d="M66,712 Q500,654 934,712" fill="none" stroke="#ff8a7a" stroke-opacity=".55" stroke-width="3"/>
 </g>
-<g filter="url(#{P}sh)">
-  <text {txt} font-size="128" fill="url(#{P}champ)" stroke="#7a1a00" stroke-width="3" paint-order="stroke"><textPath href="#{P}champPath" startOffset="50%" text-anchor="middle" textLength="826" lengthAdjust="spacingAndGlyphs">CHAMPIONSHIP</textPath></text>
+<g filter="url(#sh)">
+  <text {txt} font-size="{rib_size}" fill="url(#champ)" stroke="#7a1a00" stroke-width="3" paint-order="stroke"><textPath href="#ribPath" startOffset="50%" text-anchor="middle" textLength="{rib_len}" lengthAdjust="spacingAndGlyphs">{rib}</textPath></text>
 </g>
 </svg>'''
 
 
-def inject_site():
-    idx = ROOT / "index.html"
-    html = idx.read_text(encoding="utf-8")
-    block = "<!-- emblem:start (generated by tools/gen_emblem.py) -->\n" + build("site") + "\n<!-- emblem:end -->"
-    pat = re.compile(r"<!-- emblem:start.*?<!-- emblem:end -->", re.DOTALL)
-    if not pat.search(html):
-        sys.exit("emblem markers not found in index.html")
-    idx.write_text(pat.sub(lambda m: block, html, count=1), encoding="utf-8")
-    print("injected emblem into", idx, f"({len(block)} bytes)")
+FONT_CSS = "https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,900&display=block"
+UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
+
+PAGE = '''<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>@font-face{{font-family:'Montserrat';font-style:italic;font-weight:900;src:url("{font}") format("woff2")}}
+html,body{{margin:0;background:transparent}}svg{{display:block;width:{w}px;height:{h}px}}</style>
+</head><body>{svg}</body></html>'''
+
+
+def fetch_font(workdir):
+    """Download Montserrat Black Italic (latin) so the render never races the font load."""
+    import re
+    css = subprocess.run(["curl", "-sf", "-A", UA, FONT_CSS], check=True, capture_output=True, text=True).stdout
+    # the latin block is the one whose unicode-range starts at U+0000
+    m = re.search(r"src: url\((https://[^)]+\.woff2)\)[^}]*unicode-range: U\+0000-00FF", css)
+    if not m:
+        sys.exit("could not find the latin Montserrat font in Google Fonts CSS")
+    dest = workdir / "montserrat-900-italic.woff2"
+    subprocess.run(["curl", "-sf", "-o", str(dest), m.group(1)], check=True)
+    return dest
+
+
+def render_png(name, svg, workdir, font):
+    from PIL import Image  # pillow, for the downscale
+    w, h = VB[2], VB[3]
+    html = workdir / f"{name}.html"
+    import base64
+    font_uri = "data:font/woff2;base64," + base64.b64encode(font.read_bytes()).decode()
+    html.write_text(PAGE.format(svg=svg, w=w, h=h, font=font_uri), encoding="utf-8")
+    shot = workdir / f"{name}-full.png"
+    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                    f"--user-data-dir={workdir / 'profile'}", "--no-first-run",
+                    "--default-background-color=00000000", f"--window-size={w},{h}",
+                    "--virtual-time-budget=8000", f"--screenshot={shot}", html.as_uri()],
+                   check=True, capture_output=True, timeout=120)
+    im = Image.open(shot).convert("RGBA").crop((0, 0, w, h))
+    out_h = round(PNG_W * h / w)
+    im = im.resize((PNG_W, out_h), Image.LANCZOS)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    dest = OUT_DIR / f"{name}.png"
+    im.save(dest, optimize=True)
+    print("wrote", dest.relative_to(ROOT), f"{PNG_W}x{out_h}", f"{dest.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) >= 2 and sys.argv[1] == "site":
-        inject_site()
-    elif len(sys.argv) >= 3 and sys.argv[1] == "preview":
-        pathlib.Path(sys.argv[2]).write_text(build("preview"), encoding="utf-8")
-        print("wrote", sys.argv[2])
+    if len(sys.argv) >= 2 and sys.argv[1] == "png":
+        work = pathlib.Path(tempfile.mkdtemp(prefix="emblems-"))
+        try:
+            font = fetch_font(work)
+            for name, spec in EMBLEMS.items():
+                render_png(name, build(spec), work, font)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+    elif len(sys.argv) >= 3 and sys.argv[1] == "svg":
+        out = pathlib.Path(sys.argv[2])
+        out.mkdir(parents=True, exist_ok=True)
+        for name, spec in EMBLEMS.items():
+            (out / f"{name}.svg").write_text(build(spec), encoding="utf-8")
+            print("wrote", out / f"{name}.svg")
     else:
         sys.exit(__doc__)

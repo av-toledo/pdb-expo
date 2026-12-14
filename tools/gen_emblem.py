@@ -78,9 +78,22 @@ def star(cx, cy, r, rot=-90):
     return "M" + " L".join(p) + " Z"
 
 
-def burst(rx, ry, w):
-    """Four-point starburst centred on 0,0: long horizontal rays, shorter vertical."""
-    return (f"M{-rx},0 Q{-w},{-w} 0,{-ry} Q{w},{-w} {rx},0 Q{w},{w} 0,{ry} Q{-w},{w} {-rx},0 Z")
+# Light rays fanning out of the trophy cup: (angle deg, length, base width, opacity)
+RAYS = [(-90, 96, 7, .8), (-62, 84, 5, .6), (-118, 84, 5, .6), (-38, 70, 4, .45),
+        (-142, 70, 4, .45), (-14, 104, 5, .55), (-166, 104, 5, .55), (-76, 58, 3, .4),
+        (-104, 58, 3, .4), (-26, 48, 3, .35), (-154, 48, 3, .35), (-50, 40, 2.5, .3),
+        (-130, 40, 2.5, .3)]
+
+
+def rays(cx, cy):
+    """Thin tapered rays from cx,cy (soft lens-flare look)."""
+    out = []
+    for ang, ln, w, op in RAYS:
+        a = math.radians(ang)
+        px, py = -math.sin(a) * w / 2, math.cos(a) * w / 2
+        tx, ty = cx + math.cos(a) * ln, cy + math.sin(a) * ln
+        out.append(f'<path d="M{f(cx + px)},{f(cy + py)} L{f(tx)},{f(ty)} L{f(cx - px)},{f(cy - py)} Z" fill="#fff8de" opacity="{op}"/>')
+    return "".join(out)
 
 
 def build(mode):
@@ -99,7 +112,9 @@ def build(mode):
   <linearGradient id="{P}redDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c0a12"/><stop offset="1" stop-color="#55030a"/></linearGradient>
   <linearGradient id="{P}champ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbd0"/><stop offset=".4" stop-color="#ffe14a"/><stop offset=".7" stop-color="#ffc400"/><stop offset="1" stop-color="#f08f00"/></linearGradient>
   <filter id="{P}sh" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity=".6"/></filter>
-  <radialGradient id="{P}halo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fffbe8" stop-opacity="1"/><stop offset=".18" stop-color="#ffd860" stop-opacity=".85"/><stop offset=".45" stop-color="#ff9c1a" stop-opacity=".38"/><stop offset=".75" stop-color="#ff8a00" stop-opacity=".1"/><stop offset="1" stop-color="#ff8a00" stop-opacity="0"/></radialGradient>
+  <radialGradient id="{P}halo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd36a" stop-opacity=".85"/><stop offset=".35" stop-color="#ffa51f" stop-opacity=".45"/><stop offset=".7" stop-color="#ff8a00" stop-opacity=".1"/><stop offset="1" stop-color="#ff8a00" stop-opacity="0"/></radialGradient>
+  <radialGradient id="{P}core" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffffff" stop-opacity="1"/><stop offset=".18" stop-color="#fffbe6" stop-opacity=".95"/><stop offset=".45" stop-color="#ffe08a" stop-opacity=".5"/><stop offset=".75" stop-color="#ffb43a" stop-opacity=".15"/><stop offset="1" stop-color="#ffa000" stop-opacity="0"/></radialGradient>
+  <filter id="{P}blurR" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><feGaussianBlur stdDeviation="1.4"/></filter>
   <filter id="{P}blur" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><feGaussianBlur stdDeviation="6"/></filter>
   <filter id="{P}blurS" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><feGaussianBlur stdDeviation="2.5"/></filter>
   <g id="{P}leaf"><path d="{LEAF}" fill="url(#{P}leafG)" stroke="#9a5600" stroke-width="2.2" stroke-opacity=".7"/><path d="{LEAF_HI}" fill="#fffbe0" opacity=".55"/></g>
@@ -115,7 +130,7 @@ def build(mode):
 </g>
 
 <!-- trophy gleam: warm light behind the cup -->
-<ellipse cx="500" cy="76" rx="175" ry="130" fill="url(#{P}halo)"/>
+<ellipse cx="500" cy="96" rx="185" ry="135" fill="url(#{P}halo)"/>
 <!-- trophy -->
 <g filter="url(#{P}sh)">
   <path d="M410,112 C352,96 322,112 330,150 C338,196 384,236 436,262" fill="none" stroke="url(#{P}goldH)" stroke-width="15" stroke-linecap="round"/>
@@ -132,16 +147,12 @@ def build(mode):
   <rect x="424" y="344" width="152" height="9" rx="4" fill="#fff0a0" opacity=".5"/>
 </g>
 
-<!-- trophy gleam: shine on the cup and starburst at the rim -->
-<path d="M432,118 C432,176 452,222 486,246" fill="none" stroke="#fffbe6" stroke-width="16" stroke-linecap="round" opacity=".55" filter="url(#{P}blurS)"/>
-<path d="M565,124 C562,168 548,204 528,226" fill="none" stroke="#fffbe6" stroke-width="7" stroke-linecap="round" opacity=".35" filter="url(#{P}blurS)"/>
-<circle cx="500" cy="80" r="46" fill="#fff0b0" opacity=".95" filter="url(#{P}blur)"/>
-<g transform="translate(500,80)">
-  <path d="{burst(124, 70, 11)}" fill="#fffbea" opacity=".6" filter="url(#{P}blur)"/>
-  <path d="{burst(108, 60, 7)}" fill="#ffffff"/>
-  <path d="{burst(40, 40, 3.5)}" fill="#ffffff" transform="rotate(45)" opacity=".9"/>
-  <circle r="11" fill="#ffffff"/>
-</g>
+<!-- trophy gleam: shine on the cup, light glowing out of its mouth -->
+<path d="M450,116 C447,172 462,218 490,246" fill="none" stroke="#fffbe6" stroke-width="15" stroke-linecap="round" opacity=".5" filter="url(#{P}blurS)"/>
+<path d="M404,106 Q500,124 596,106" fill="none" stroke="#fff6c8" stroke-width="3" opacity=".7"/>
+<g filter="url(#{P}blurR)">{rays(500, 94)}</g>
+<ellipse cx="500" cy="92" rx="98" ry="80" fill="url(#{P}core)"/>
+<circle cx="500" cy="94" r="12" fill="#ffffff" filter="url(#{P}blurS)"/>
 <!-- INTERNATIONAL -->
 <g filter="url(#{P}sh)">
   <text x="501" y="470" text-anchor="middle" {txt} font-size="84" textLength="556" lengthAdjust="spacingAndGlyphs" fill="url(#{P}white)">INTERNATIONAL</text>

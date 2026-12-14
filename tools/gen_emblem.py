@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """International PDR Championship emblem (hand-built vector, not AI).
 
-Gold laurel wreath, gold trophy with glow, navy medallion, white
-"INTERNATIONAL", chrome "PDR", red ribbon with gold "CHAMPIONSHIP",
-three gold stars on a red base.
+Matches the PDB Expo poster emblem: gold trophy on top, glossy gold laurel
+wreath, white "INTERNATIONAL", big silver "PDR", arched red ribbon with gold
+"CHAMPIONSHIP", three gold stars. No sparkle/gleam effects.
+
+Coordinates are a 1000-unit grid laid over the poster emblem.
 
 Usage:
   python3 tools/gen_emblem.py site              # inject inline SVG into index.html
   python3 tools/gen_emblem.py preview OUT.svg   # standalone file for review
 
 Site mode inlines the SVG (between the emblem:start/end markers) so the
-lettering uses the page's own Oswald web font and renders the same on every
-device. All ids are prefixed "em-" to avoid clashes with other inline SVG.
+lettering uses the page's web fonts (Montserrat Black Italic, loaded in
+index.html with only the letters needed). All ids are prefixed "em-".
 """
 import math
 import pathlib
@@ -19,132 +21,134 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-
-CX, CY, R = 320, 330, 212
-FONT = "'Oswald', 'Arial Narrow', sans-serif"
-# x of "PDR" (tuned by measuring the rendered glyph box so the word sits
-# centred on the medallion).
-PDR_X = 309
-INTL_X = 320
-# Real slant (skew) instead of the browser's synthetic italic: synthetic
-# italic + a drop-shadow filter clips the leaning corners of the letters.
-SLANT = 14
-
-
-def slant(baseline):
-    """Skew about the text baseline so the letters stay in place."""
-    return f"translate({math.tan(math.radians(SLANT)) * baseline:.2f},0) skewX(-{SLANT})"
-# Crop around the artwork: x, y, w, h
-VB = (52, 12, 536, 556)
-
-LEAF = "M0,0 C9,-11 27,-12.5 41,0 C27,12.5 9,11 0,0 Z"
-RIB = "M4,0 L35,0"
 P = "em-"
+FONT = "'Montserrat', 'Arial Black', sans-serif"
+VB = (8, 78, 984, 912)          # crop: x, y, w, h
+
+# wreath
+WX, WY, WR = 497, 578, 392
+LEAF = "M0,0 C18,-34 74,-38 112,0 C74,38 18,34 0,0 Z"          # almond leaf, points along +x
+LEAF_HI = "M10,-4 C30,-26 72,-28 102,-2 C72,-12 34,-12 10,-4 Z"    # glossy highlight on upper half
 
 
 def f(v):
-    return f"{v:.2f}"
+    return f"{v:.1f}"
 
 
-def pt(theta):
+def wpt(theta, r=WR):
     t = math.radians(theta)
-    return CX + R * math.cos(t), CY + R * math.sin(t)
+    return WX + r * math.cos(t), WY + r * math.sin(t)
 
 
 def branch(start, end):
+    """Laurel branch along the wreath circle from start to end angle (deg)."""
     step = 1 if end > start else -1
-    pts = [pt(start + (end - start) * i / 80) for i in range(81)]
+    pts = [wpt(start + (end - start) * i / 90) for i in range(91)]
     d = "M" + " L".join(f"{f(x)},{f(y)}" for x, y in pts)
-    stem = f'<path d="{d}" fill="none" stroke="url(#{P}stem)" stroke-width="7" stroke-linecap="round"/>'
-    n = 19
+    stem = f'<path d="{d}" fill="none" stroke="url(#{P}gold)" stroke-width="9" stroke-linecap="round"/>'
+    n = 13
     inner, outer = [], []
     for i in range(n):
         fr = i / (n - 1)
-        th = start + (end - start) * (0.06 + 0.88 * fr)
-        x, y = pt(th)
-        tang = th + 90 * step
-        s = 1.18 - 0.46 * fr
-        for ang, sc, bucket in ((tang + 42 * step, s * 0.86, inner), (tang - 40 * step, s, outer)):
-            bucket.append(f'<use href="#{P}lfg" transform="translate({f(x)},{f(y)}) rotate({f(ang)}) scale({f(sc)})"/>')
-    x, y = pt(end)
-    outer.append(f'<use href="#{P}lf" transform="translate({f(x)},{f(y)}) rotate({f(end + 90 * step)}) scale(.72)"/>')
+        th = start + (end - start) * (0.03 + 0.93 * fr)
+        tang = th + 90 * step                       # direction toward the tip
+        x, y = wpt(th)
+        s_out = 1.08 - 0.14 * fr
+        s_in = 0.92 - 0.14 * fr
+        xo, yo = wpt(th, WR + 2)
+        outer.append(leaf(xo, yo, tang - 34 * step, s_out))
+        if i < n - 1:
+            xi, yi = wpt(th + (end - start) * 0.04, WR - 2)
+            inner.append(leaf(xi, yi, tang + 38 * step, s_in))
+    tx, ty = wpt(end)
+    outer.append(leaf(tx, ty, end + 90 * step - 8 * step, 0.82))
     return "".join(inner) + stem + "".join(outer)
+
+
+def leaf(x, y, ang, sc):
+    return (f'<use href="#{P}leaf" transform="translate({f(x)},{f(y)}) rotate({f(ang)}) scale({sc:.3f})"/>')
 
 
 def star(cx, cy, r, rot=-90):
     p = []
     for i in range(10):
-        rr = r if i % 2 == 0 else r * 0.45
+        rr = r if i % 2 == 0 else r * 0.44
         a = math.radians(rot + i * 36)
         p.append(f"{f(cx + rr * math.cos(a))},{f(cy + rr * math.sin(a))}")
     return "M" + " L".join(p) + " Z"
 
 
-
-
 def build(mode):
     vb = " ".join(str(v) for v in VB)
-    if mode == "site":
-        head = f'<svg class="feat-emblem" xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" role="img" aria-label="International PDR Championship">'
-    else:
-        head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" width="{VB[2]}" height="{VB[3]}" '
-                f'role="img" aria-label="International PDR Championship">')
-    txt = f'font-family="{FONT}" font-weight="700" font-style="italic"'
-    up = f'font-family="{FONT}" font-weight="700"'
-    return f'''{head}
+    cls = ' class="feat-emblem"' if mode == "site" else f' width="{VB[2]}" height="{VB[3]}"'
+    txt = f'font-family="{FONT}" font-weight="900" font-style="italic"'
+    return f'''<svg{cls} xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" role="img" aria-label="International PDR Championship">
 <defs>
-  <radialGradient id="{P}disc" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#1b3a86"/><stop offset=".55" stop-color="#0c1c4a"/><stop offset="1" stop-color="#050b22"/></radialGradient>
-  <radialGradient id="{P}glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd86b" stop-opacity=".85"/><stop offset=".45" stop-color="#ffb627" stop-opacity=".28"/><stop offset="1" stop-color="#ff9d00" stop-opacity="0"/></radialGradient>
-  <linearGradient id="{P}leaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".32" stop-color="#ffd54f"/><stop offset=".62" stop-color="#d99a12"/><stop offset="1" stop-color="#7d5004"/></linearGradient>
-  <linearGradient id="{P}stem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".5" stop-color="#c58a0d"/><stop offset="1" stop-color="#ffd24d"/></linearGradient>
-  <linearGradient id="{P}gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a06"/><stop offset=".18" stop-color="#e0a51c"/><stop offset=".38" stop-color="#fff4c2"/><stop offset=".55" stop-color="#ffd24a"/><stop offset=".8" stop-color="#c98e10"/><stop offset="1" stop-color="#6e4603"/></linearGradient>
-  <linearGradient id="{P}goldV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".45" stop-color="#ffcf3f"/><stop offset=".55" stop-color="#e3a414"/><stop offset="1" stop-color="#9a6405"/></linearGradient>
-  <linearGradient id="{P}chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#e8edf4"/><stop offset=".47" stop-color="#a3afc0"/><stop offset=".53" stop-color="#5a6679"/><stop offset=".72" stop-color="#d9e0ea"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
-  <linearGradient id="{P}red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4557"/><stop offset=".45" stop-color="#e01c2f"/><stop offset="1" stop-color="#8e0c19"/></linearGradient>
-  <linearGradient id="{P}redDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3141f"/><stop offset="1" stop-color="#5e0710"/></linearGradient>
-  <linearGradient id="{P}champ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".42" stop-color="#ffd84d"/><stop offset=".58" stop-color="#f0ae16"/><stop offset="1" stop-color="#b87700"/></linearGradient>
-  <filter id="{P}shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".55"/></filter>
-  <path id="{P}lf" d="{LEAF}" fill="url(#{P}leaf)" stroke="#5e3b00" stroke-width="1.3" vector-effect="non-scaling-stroke"/>
-  <g id="{P}lfg"><use href="#{P}lf"/><path d="{RIB}" fill="none" stroke="#8a5a06" stroke-opacity=".55" stroke-width=".9" vector-effect="non-scaling-stroke"/></g>
-  <path id="{P}ribbonText" d="M140,441 Q320,459 500,441"/>
+  <radialGradient id="{P}bg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#0a1a4a" stop-opacity=".95"/><stop offset=".75" stop-color="#071236" stop-opacity=".8"/><stop offset="1" stop-color="#050c26" stop-opacity="0"/></radialGradient>
+  <linearGradient id="{P}gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2a6"/><stop offset=".35" stop-color="#ffd23c"/><stop offset=".7" stop-color="#e79b06"/><stop offset="1" stop-color="#a45c00"/></linearGradient>
+  <linearGradient id="{P}goldH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a86200"/><stop offset=".16" stop-color="#f0ac12"/><stop offset=".36" stop-color="#fff0a0"/><stop offset=".52" stop-color="#ffd43e"/><stop offset=".78" stop-color="#e49706"/><stop offset="1" stop-color="#8f5000"/></linearGradient>
+  <linearGradient id="{P}leafG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b0"/><stop offset=".38" stop-color="#ffd23a"/><stop offset=".72" stop-color="#eaa008"/><stop offset="1" stop-color="#a85e00"/></linearGradient>
+  <linearGradient id="{P}silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".46" stop-color="#f2f4f8"/><stop offset=".56" stop-color="#bcc3cf"/><stop offset=".8" stop-color="#d3d8e0"/><stop offset="1" stop-color="#9aa3b2"/></linearGradient>
+  <linearGradient id="{P}white" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe7f7"/></linearGradient>
+  <linearGradient id="{P}red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3b30"/><stop offset=".5" stop-color="#e3101c"/><stop offset="1" stop-color="#a00611"/></linearGradient>
+  <linearGradient id="{P}redDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c0a12"/><stop offset="1" stop-color="#55030a"/></linearGradient>
+  <linearGradient id="{P}champ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbd0"/><stop offset=".4" stop-color="#ffe14a"/><stop offset=".7" stop-color="#ffc400"/><stop offset="1" stop-color="#f08f00"/></linearGradient>
+  <filter id="{P}sh" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity=".6"/></filter>
+  <g id="{P}leaf"><path d="{LEAF}" fill="url(#{P}leafG)" stroke="#9a5600" stroke-width="2.2" stroke-opacity=".7"/><path d="{LEAF_HI}" fill="#fffbe0" opacity=".55"/></g>
+  <path id="{P}champPath" d="M88,812 Q500,756 912,812"/>
 </defs>
-<circle cx="{CX}" cy="{CY}" r="186" fill="url(#{P}disc)"/>
-<circle cx="{CX}" cy="{CY}" r="186" fill="none" stroke="#ffd54f" stroke-opacity=".35" stroke-width="2"/>
-<circle cx="320" cy="108" r="92" fill="url(#{P}glow)"/>
-<g filter="url(#{P}shadow)">
-  {branch(97, 240)}
-  {branch(83, -60)}
-  <circle cx="320" cy="541" r="10" fill="url(#{P}goldV)" stroke="#5e3b00" stroke-width="1.5"/>
+
+<circle cx="500" cy="560" r="360" fill="url(#{P}bg)"/>
+
+<!-- laurel wreath -->
+<g filter="url(#{P}sh)">
+  {branch(97, 236)}
+  {branch(83, -56)}
 </g>
-<g filter="url(#{P}shadow)">
-  <path d="M264,66 C228,64 226,108 263,118" fill="none" stroke="url(#{P}goldV)" stroke-width="10" stroke-linecap="round"/>
-  <path d="M376,66 C412,64 414,108 377,118" fill="none" stroke="url(#{P}goldV)" stroke-width="10" stroke-linecap="round"/>
-  <path d="M260,56 H380 C380,118 357,150 320,156 C283,150 260,118 260,56 Z" fill="url(#{P}gold)" stroke="#6b4300" stroke-width="2"/>
-  <path d="{star(320, 100, 15)}" fill="#fff6cc" stroke="#9a6405" stroke-width="1.5" opacity=".95"/>
-  <ellipse cx="320" cy="56" rx="60" ry="10" fill="url(#{P}goldV)" stroke="#6b4300" stroke-width="2"/>
-  <ellipse cx="320" cy="56" rx="50" ry="5.5" fill="#6b4300" opacity=".55"/>
-  <path d="M311,154 H329 L327,176 H313 Z" fill="url(#{P}gold)" stroke="#6b4300" stroke-width="1.5"/>
-  <ellipse cx="320" cy="178" rx="15" ry="5.5" fill="url(#{P}goldV)" stroke="#6b4300" stroke-width="1.5"/>
-  <path d="M297,182 H343 L352,200 H288 Z" fill="url(#{P}gold)" stroke="#6b4300" stroke-width="1.5"/>
-  <rect x="278" y="200" width="84" height="15" rx="3" fill="url(#{P}gold)" stroke="#6b4300" stroke-width="1.5"/>
+
+<!-- trophy -->
+<g filter="url(#{P}sh)">
+  <path d="M410,112 C352,96 322,112 330,150 C338,196 384,236 436,262" fill="none" stroke="url(#{P}goldH)" stroke-width="15" stroke-linecap="round"/>
+  <path d="M590,112 C648,96 678,112 670,150 C662,196 616,236 564,262" fill="none" stroke="url(#{P}goldH)" stroke-width="15" stroke-linecap="round"/>
+  <circle cx="438" cy="266" r="8" fill="url(#{P}gold)"/>
+  <circle cx="562" cy="266" r="8" fill="url(#{P}gold)"/>
+  <path d="M400,100 H600 C600,196 560,254 500,264 C440,254 400,196 400,100 Z" fill="url(#{P}goldH)" stroke="#8f5000" stroke-width="2"/>
+  <ellipse cx="500" cy="100" rx="100" ry="15" fill="url(#{P}gold)" stroke="#8f5000" stroke-width="2"/>
+  <ellipse cx="500" cy="101" rx="88" ry="8" fill="#9a5a00" opacity=".55"/>
+  <path d="M486,262 H514 L510,298 H490 Z" fill="url(#{P}goldH)"/>
+  <ellipse cx="500" cy="300" rx="24" ry="9" fill="url(#{P}gold)" stroke="#8f5000" stroke-width="1.5"/>
+  <path d="M484,306 H516 C520,326 538,338 562,344 H438 C462,338 480,326 484,306 Z" fill="url(#{P}goldH)" stroke="#8f5000" stroke-width="1.5"/>
+  <rect x="424" y="344" width="152" height="40" rx="5" fill="url(#{P}goldH)" stroke="#8f5000" stroke-width="2"/>
+  <rect x="424" y="344" width="152" height="9" rx="4" fill="#fff0a0" opacity=".5"/>
 </g>
-<g id="{P}intl" filter="url(#{P}shadow)"><text transform="{slant(262)}" x="{INTL_X}" y="262" text-anchor="middle" {up} font-size="42" letter-spacing="1.5" fill="#fff" stroke="#07102e" stroke-width="6" stroke-linejoin="round" paint-order="stroke">INTERNATIONAL</text></g>
-<g id="{P}pdr" filter="url(#{P}shadow)"><text transform="{slant(376)}" x="{PDR_X}" y="376" text-anchor="middle" {up} font-size="136" fill="url(#{P}chrome)" stroke="#0a1233" stroke-width="5" stroke-linejoin="round" paint-order="stroke">PDR</text></g>
-<g filter="url(#{P}shadow)">
-  <path d="M206,452 C226,528 414,528 434,452 Z" fill="url(#{P}redDark)" stroke="#ffcf3f" stroke-width="3"/>
-  <path d="{star(284, 487, 13)}" fill="url(#{P}goldV)" stroke="#6b4300" stroke-width="1.2"/>
-  <path d="{star(320, 491, 17)}" fill="url(#{P}goldV)" stroke="#6b4300" stroke-width="1.2"/>
-  <path d="{star(356, 487, 13)}" fill="url(#{P}goldV)" stroke="#6b4300" stroke-width="1.2"/>
+
+<!-- INTERNATIONAL -->
+<g filter="url(#{P}sh)">
+  <text x="501" y="470" text-anchor="middle" {txt} font-size="84" textLength="556" lengthAdjust="spacingAndGlyphs" fill="url(#{P}white)">INTERNATIONAL</text>
 </g>
-<g filter="url(#{P}shadow)">
-  <path d="M140,398 L60,402 L86,434 L58,466 L140,470 Z" fill="url(#{P}redDark)" stroke="#ffcf3f" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M500,398 L580,402 L554,434 L582,466 L500,470 Z" fill="url(#{P}redDark)" stroke="#ffcf3f" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M118,455 L140,470 L140,452 Z" fill="#4a050c"/>
-  <path d="M522,455 L500,470 L500,452 Z" fill="#4a050c"/>
-  <path d="M118,388 Q320,406 522,388 L522,455 Q320,473 118,455 Z" fill="url(#{P}red)" stroke="#ffcf3f" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M126,396 Q320,413 514,396" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>
+
+<!-- PDR -->
+<g filter="url(#{P}sh)">
+  <text x="499" y="640" text-anchor="middle" {txt} font-size="196" textLength="540" lengthAdjust="spacingAndGlyphs" fill="url(#{P}silver)" stroke="#5b6475" stroke-width="2" paint-order="stroke">PDR</text>
 </g>
-<text {txt} font-size="50" letter-spacing="1.5" fill="url(#{P}champ)" stroke="#4a0a0a" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><textPath href="#{P}ribbonText" startOffset="50%" text-anchor="middle">CHAMPIONSHIP</textPath></text>
+
+<!-- stars -->
+<g filter="url(#{P}sh)">
+  <path d="{star(400, 884, 40)}" fill="url(#{P}gold)" stroke="#9a5600" stroke-width="2"/>
+  <path d="{star(498, 884, 40)}" fill="url(#{P}gold)" stroke="#9a5600" stroke-width="2"/>
+  <path d="{star(596, 884, 40)}" fill="url(#{P}gold)" stroke="#9a5600" stroke-width="2"/>
+</g>
+
+<!-- ribbon -->
+<g filter="url(#{P}sh)">
+  <path d="M74,748 L22,742 L46,804 L20,872 L92,866 Z" fill="url(#{P}redDark)" stroke="url(#{P}gold)" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M926,748 L978,742 L954,804 L980,872 L908,866 Z" fill="url(#{P}redDark)" stroke="url(#{P}gold)" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M52,700 Q500,640 948,700 L960,858 Q500,800 40,858 Z" fill="url(#{P}red)" stroke="url(#{P}gold)" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M66,712 Q500,654 934,712" fill="none" stroke="#ff8a7a" stroke-opacity=".55" stroke-width="3"/>
+</g>
+<g filter="url(#{P}sh)">
+  <text {txt} font-size="128" fill="url(#{P}champ)" stroke="#7a1a00" stroke-width="3" paint-order="stroke"><textPath href="#{P}champPath" startOffset="50%" text-anchor="middle" textLength="826" lengthAdjust="spacingAndGlyphs">CHAMPIONSHIP</textPath></text>
+</g>
 </svg>'''
 
 

@@ -71,11 +71,6 @@ def star(cx, cy, r, rot=-90):
     return "M" + " L".join(p) + " Z"
 
 
-def sparkle(cx, cy, r):
-    k = r * 0.16
-    return (f"M{f(cx)},{f(cy - r)} Q{f(cx + k)},{f(cy - k)} {f(cx + r)},{f(cy)} "
-            f"Q{f(cx + k)},{f(cy + k)} {f(cx)},{f(cy + r)} Q{f(cx - k)},{f(cy + k)} {f(cx - r)},{f(cy)} "
-            f"Q{f(cx - k)},{f(cy - k)} {f(cx)},{f(cy - r)} Z")
 
 
 def build(mode):
@@ -99,7 +94,6 @@ def build(mode):
   <linearGradient id="{P}redDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3141f"/><stop offset="1" stop-color="#5e0710"/></linearGradient>
   <linearGradient id="{P}champ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".42" stop-color="#ffd84d"/><stop offset=".58" stop-color="#f0ae16"/><stop offset="1" stop-color="#b87700"/></linearGradient>
   <filter id="{P}shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".55"/></filter>
-  <filter id="{P}soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
   <path id="{P}lf" d="{LEAF}" fill="url(#{P}leaf)" stroke="#5e3b00" stroke-width="1.3" vector-effect="non-scaling-stroke"/>
   <g id="{P}lfg"><use href="#{P}lf"/><path d="{RIB}" fill="none" stroke="#8a5a06" stroke-opacity=".55" stroke-width=".9" vector-effect="non-scaling-stroke"/></g>
   <path id="{P}ribbonText" d="M140,441 Q320,459 500,441"/>
@@ -116,7 +110,6 @@ def build(mode):
   <path d="M264,66 C228,64 226,108 263,118" fill="none" stroke="url(#{P}goldV)" stroke-width="10" stroke-linecap="round"/>
   <path d="M376,66 C412,64 414,108 377,118" fill="none" stroke="url(#{P}goldV)" stroke-width="10" stroke-linecap="round"/>
   <path d="M260,56 H380 C380,118 357,150 320,156 C283,150 260,118 260,56 Z" fill="url(#{P}gold)" stroke="#6b4300" stroke-width="2"/>
-  <path d="M282,68 C284,104 296,130 309,142" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>
   <path d="{star(320, 100, 15)}" fill="#fff6cc" stroke="#9a6405" stroke-width="1.5" opacity=".95"/>
   <ellipse cx="320" cy="56" rx="60" ry="10" fill="url(#{P}goldV)" stroke="#6b4300" stroke-width="2"/>
   <ellipse cx="320" cy="56" rx="50" ry="5.5" fill="#6b4300" opacity=".55"/>
@@ -125,13 +118,9 @@ def build(mode):
   <path d="M297,182 H343 L352,200 H288 Z" fill="url(#{P}gold)" stroke="#6b4300" stroke-width="1.5"/>
   <rect x="278" y="200" width="84" height="15" rx="3" fill="url(#{P}gold)" stroke="#6b4300" stroke-width="1.5"/>
 </g>
-<path d="{sparkle(372, 44, 22)}" fill="#fff" filter="url(#{P}soft)" opacity=".9"/>
-<path d="{sparkle(372, 44, 18)}" fill="#fff"/>
-<path d="{sparkle(268, 76, 9)}" fill="#fff" opacity=".9"/>
 <text id="{P}intl" x="320" y="262" text-anchor="middle" {txt} font-size="42" letter-spacing="1.5" fill="#fff" stroke="#07102e" stroke-width="6" stroke-linejoin="round" paint-order="stroke" filter="url(#{P}shadow)">INTERNATIONAL</text>
 <g id="{P}pdr">
-<text x="{PDR_X}" y="376" text-anchor="middle" {txt} font-size="136" fill="none" stroke="#dfe6f0" stroke-width="16" stroke-linejoin="round" filter="url(#{P}shadow)">PDR</text>
-<text x="{PDR_X}" y="376" text-anchor="middle" {txt} font-size="136" fill="url(#{P}chrome)" stroke="#0a1233" stroke-width="7" stroke-linejoin="round" paint-order="stroke">PDR</text>
+<text x="{PDR_X}" y="376" text-anchor="middle" {txt} font-size="136" fill="url(#{P}chrome)" stroke="#0a1233" stroke-width="5" stroke-linejoin="round" paint-order="stroke" filter="url(#{P}shadow)">PDR</text>
 </g>
 <g filter="url(#{P}shadow)">
   <path d="M206,452 C226,528 414,528 434,452 Z" fill="url(#{P}redDark)" stroke="#ffcf3f" stroke-width="3"/>

@@ -538,4 +538,6 @@ a{color:inherit;text-decoration:none}
   .feat{border-left:0;border-top:1px solid rgba(140,175,255,.18);padding:14px 10px}
   .feat:first-child{border-top:0}
   .feat img.feat-emblem{width:84px;margin:-6px 0}
+  .feat:has(.feat-emblem){padding-left:10px;padding-right:10px}
+  .feat svg{margin:0 19px}
 }

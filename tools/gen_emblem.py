@@ -24,7 +24,16 @@ CX, CY, R = 320, 330, 212
 FONT = "'Oswald', 'Arial Narrow', sans-serif"
 # x of "PDR" (tuned by measuring the rendered glyph box so the word sits
 # centred on the medallion).
-PDR_X = 310
+PDR_X = 309
+INTL_X = 320
+# Real slant (skew) instead of the browser's synthetic italic: synthetic
+# italic + a drop-shadow filter clips the leaning corners of the letters.
+SLANT = 14
+
+
+def slant(baseline):
+    """Skew about the text baseline so the letters stay in place."""
+    return f"translate({math.tan(math.radians(SLANT)) * baseline:.2f},0) skewX(-{SLANT})"
 # Crop around the artwork: x, y, w, h
 VB = (52, 12, 536, 556)
 
@@ -81,6 +90,7 @@ def build(mode):
         head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" width="{VB[2]}" height="{VB[3]}" '
                 f'role="img" aria-label="International PDR Championship">')
     txt = f'font-family="{FONT}" font-weight="700" font-style="italic"'
+    up = f'font-family="{FONT}" font-weight="700"'
     return f'''{head}
 <defs>
   <radialGradient id="{P}disc" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#1b3a86"/><stop offset=".55" stop-color="#0c1c4a"/><stop offset="1" stop-color="#050b22"/></radialGradient>
@@ -118,10 +128,8 @@ def build(mode):
   <path d="M297,182 H343 L352,200 H288 Z" fill="url(#{P}gold)" stroke="#6b4300" stroke-width="1.5"/>
   <rect x="278" y="200" width="84" height="15" rx="3" fill="url(#{P}gold)" stroke="#6b4300" stroke-width="1.5"/>
 </g>
-<text id="{P}intl" x="320" y="262" text-anchor="middle" {txt} font-size="42" letter-spacing="1.5" fill="#fff" stroke="#07102e" stroke-width="6" stroke-linejoin="round" paint-order="stroke" filter="url(#{P}shadow)">INTERNATIONAL</text>
-<g id="{P}pdr">
-<text x="{PDR_X}" y="376" text-anchor="middle" {txt} font-size="136" fill="url(#{P}chrome)" stroke="#0a1233" stroke-width="5" stroke-linejoin="round" paint-order="stroke" filter="url(#{P}shadow)">PDR</text>
-</g>
+<g id="{P}intl" filter="url(#{P}shadow)"><text transform="{slant(262)}" x="{INTL_X}" y="262" text-anchor="middle" {up} font-size="42" letter-spacing="1.5" fill="#fff" stroke="#07102e" stroke-width="6" stroke-linejoin="round" paint-order="stroke">INTERNATIONAL</text></g>
+<g id="{P}pdr" filter="url(#{P}shadow)"><text transform="{slant(376)}" x="{PDR_X}" y="376" text-anchor="middle" {up} font-size="136" fill="url(#{P}chrome)" stroke="#0a1233" stroke-width="5" stroke-linejoin="round" paint-order="stroke">PDR</text></g>
 <g filter="url(#{P}shadow)">
   <path d="M206,452 C226,528 414,528 434,452 Z" fill="url(#{P}redDark)" stroke="#ffcf3f" stroke-width="3"/>
   <path d="{star(284, 487, 13)}" fill="url(#{P}goldV)" stroke="#6b4300" stroke-width="1.2"/>

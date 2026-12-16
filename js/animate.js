@@ -60,6 +60,10 @@
       el.setAttribute('data-r', kind);
     });
   }
+  // phones and tablets: the four highlights slide in from alternating sides
+  if (!wide) $$('.feat-row .feat').forEach(function (el, i) {
+    el.setAttribute('data-r', i % 2 ? 'edge-right' : 'edge-left');
+  });
   // cards arrive one after another
   tag('.feat-row .feat, .card3, .eventbar .ev, .ev-cta, .tiers > *, .champ-cards > *, ' +
       '.showcase-grid > *, .icon-row > *, .vm-grid > *, .dir-grid > *, .faq > *, .track, ' +
@@ -101,7 +105,9 @@
       if (!en.isIntersecting) return;
       var p = en.target.parentElement, i = order.get(p) || 0;
       order.set(p, i + 1);
-      reveal(en.target, wait + Math.min(i, 7) * (en.target.getAttribute('data-r') === 'word' ? 0.22 : wait ? 0.18 : 0.1));
+      var kind = en.target.getAttribute('data-r');
+      var gap = /^edge/.test(kind) ? 0.28 : kind === 'word' ? 0.22 : wait ? 0.18 : 0.1;
+      reveal(en.target, wait + Math.min(i, 7) * gap);
     });
   }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
   $$('[data-r]').forEach(function (el) { io.observe(el); });

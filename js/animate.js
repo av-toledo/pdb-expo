@@ -14,6 +14,7 @@
 
   /* ---- Home headline: letters roll in one after another ---- */
   var title = document.querySelector('.h2-title');
+  var phone = window.matchMedia('(max-width: 760px)').matches;   // a little quicker there
   if (title) {
     title.setAttribute('aria-label', title.textContent.replace(/\s+/g, ' ').trim());
     var n = 0;
@@ -35,7 +36,7 @@
         word.split('').forEach(function (ch) {
           var s = document.createElement('span');
           s.className = 'ch'; s.textContent = ch;
-          s.style.setProperty('--d', (0.2 + 0.038 * n++).toFixed(3) + 's');
+          s.style.setProperty('--d', (phone ? 0.12 + 0.025 * n++ : 0.2 + 0.038 * n++).toFixed(3) + 's');
           w.appendChild(s);
         });
         frag.appendChild(w);
@@ -100,7 +101,7 @@
   var opening = !!title && window.scrollY < 40;
   var nextEdge = 0;   // earliest time the next sliding highlight may start
   var io = new IntersectionObserver(function (entries) {
-    var order = new Map(), wait = opening ? 2.2 : 0;
+    var order = new Map(), wait = opening ? (phone ? 1.4 : 2.2) : 0;
     opening = false;
     entries.forEach(function (en) {
       if (!en.isIntersecting) return;

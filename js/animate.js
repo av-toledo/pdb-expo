@@ -117,7 +117,7 @@
       var gap = kind === 'word' ? 0.22 : wait ? 0.18 : 0.1;
       reveal(en.target, wait + Math.min(i, 7) * gap);
     });
-  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+  }, { rootMargin: wide ? '0px 0px -3% 0px' : '0px 0px -10% 0px', threshold: 0.08 });
   $$('[data-r]').forEach(function (el) { io.observe(el); });
 
   // never leave anything hidden: keyboard focus and the very end of the page

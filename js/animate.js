@@ -35,7 +35,7 @@
         word.split('').forEach(function (ch) {
           var s = document.createElement('span');
           s.className = 'ch'; s.textContent = ch;
-          s.style.setProperty('--d', (0.1 + 0.024 * n++).toFixed(3) + 's');
+          s.style.setProperty('--d', (0.2 + 0.038 * n++).toFixed(3) + 's');
           w.appendChild(s);
         });
         frag.appendChild(w);
@@ -92,13 +92,16 @@
     }
   });
 
+  // on the home page, whatever already shows below the hero waits for the headline
+  var opening = !!title && window.scrollY < 40;
   var io = new IntersectionObserver(function (entries) {
-    var order = new Map();
+    var order = new Map(), wait = opening ? 2.2 : 0;
+    opening = false;
     entries.forEach(function (en) {
       if (!en.isIntersecting) return;
       var p = en.target.parentElement, i = order.get(p) || 0;
       order.set(p, i + 1);
-      reveal(en.target, Math.min(i, 7) * (en.target.getAttribute('data-r') === 'word' ? 0.22 : 0.1));
+      reveal(en.target, wait + Math.min(i, 7) * (en.target.getAttribute('data-r') === 'word' ? 0.22 : wait ? 0.18 : 0.1));
     });
   }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
   $$('[data-r]').forEach(function (el) { io.observe(el); });

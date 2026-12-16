@@ -606,7 +606,7 @@ body{overflow-x:clip}
 @keyframes m-right{from{opacity:0;translate:64px 0}to{opacity:1;translate:0 0}}
 @keyframes m-blur{from{opacity:0;translate:0 30px;filter:blur(9px)}to{opacity:1;translate:0 0;filter:blur(0)}}
 @keyframes m-word{from{opacity:0;translate:0 .7em;scale:1.12;filter:blur(8px)}to{opacity:1;translate:0 0;scale:1;filter:blur(0)}}
-@keyframes m-letter{from{opacity:0;translate:0 .75em}to{opacity:1;translate:0 0}}
+@keyframes m-letter{from{opacity:0;translate:0 .5em}to{opacity:1;translate:0 0}}
 @keyframes m-drift{from{scale:1}to{scale:1.08}}
 @keyframes m-shine{from{background-position:100% 0}to{background-position:0 0}}
 
@@ -622,13 +622,15 @@ body{overflow-x:clip}
 .h2-title .w{display:inline-block;white-space:nowrap}
 .h2-title .ch{display:inline-block}
 .js .h2-title:not(.lettered){opacity:0}
-.js .h2-title .ch{animation:m-letter .7s cubic-bezier(.16,1,.3,1) var(--d,0s) both}
-.js .h2-lead{animation:m-up .8s cubic-bezier(.16,1,.3,1) .95s both}
-.js .h2-cta{animation:m-up .8s cubic-bezier(.16,1,.3,1) 1.1s both}
-.js .h2-slogan{animation:m-up .8s cubic-bezier(.16,1,.3,1) 1.25s both}
-.js .page-hero h1{animation:m-blur 1s cubic-bezier(.16,1,.3,1) .1s both}
-.js .page-hero .sub-strong{animation:m-up .8s cubic-bezier(.16,1,.3,1) .3s both}
-.js .page-hero .lead{animation:m-up .8s cubic-bezier(.16,1,.3,1) .42s both}
+.js .h2-title .ch{animation:m-letter 1.15s cubic-bezier(.22,.7,.3,1) var(--d,0s) both}
+/* one after another, with a gentle ease: headline (0.2-3s), then text, buttons, slogan */
+@keyframes m-soft{from{opacity:0;translate:0 22px}to{opacity:1;translate:0 0}}
+.js .h2-lead{animation:m-soft 1.3s cubic-bezier(.22,.7,.3,1) 1.9s both}
+.js .h2-cta{animation:m-soft 1.3s cubic-bezier(.22,.7,.3,1) 2.4s both}
+.js .h2-slogan{animation:m-soft 1.4s cubic-bezier(.22,.7,.3,1) 2.9s both}
+.js .page-hero h1{animation:m-blur 1.5s cubic-bezier(.22,.7,.3,1) .15s both}
+.js .page-hero .sub-strong{animation:m-soft 1.2s cubic-bezier(.22,.7,.3,1) .7s both}
+.js .page-hero .lead{animation:m-soft 1.2s cubic-bezier(.22,.7,.3,1) 1.05s both}
 
 /* slow photo drift + depth while scrolling */
 .js .hero2 .h2-city,.js .page-hero .bg{animation:m-drift 24s ease-in-out infinite alternate;translate:0 calc(var(--sy,0px)*.2)}

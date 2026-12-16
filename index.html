@@ -9,7 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=39">
+<link rel="stylesheet" href="css/styles.css?v=44">
+<script>/* show content again if js/animate.js never loads */
+(function(d){d.classList.add('js');setTimeout(function(){window.__pdbAnim||d.classList.remove('js')},3500)})(document.documentElement)</script>
 </head>
 <body class="home2">
 
@@ -172,6 +174,19 @@
   </div>
 </section>
 
+<!-- ===== GLOBE (hub: Manila) ===== -->
+<section class="globe-sec">
+  <div class="container">
+    <div class="globe-copy">
+      <p class="eyebrow">Global Participation</p>
+      <h2>Connecting the <span class="accent">Global PDR</span> Industry</h2>
+      <p>December 17–19, 2027, in Manila, Philippines. PDR professionals, tool manufacturers, automotive detailing specialists, industry innovators, entrepreneurs, and business leaders from around the world.</p>
+      <a class="btn btn-ghost" href="venue.html">Venue &amp; Travel <i class="arr">›</i></a>
+    </div>
+    <div class="globe-stage"><div id="globe" role="img" aria-label="Spinning globe with routes from cities around the world arriving in Manila, Philippines"></div></div>
+  </div>
+</section>
+
 <!-- ===== GROW BAND ===== -->
 <section class="growband">
   <div class="gb-glow" aria-hidden="true"></div>
@@ -220,5 +235,7 @@
 </footer>
 
 <script src="js/main.js?v=5"></script>
+<script src="js/animate.js?v=2"></script>
+<script src="js/globe.js?v=4"></script>
 </body>
 </html>

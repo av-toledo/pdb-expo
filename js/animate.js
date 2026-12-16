@@ -1,0 +1,131 @@
+/* ===== PDB Expo — scroll & entrance animations =====
+   No libraries. Content is only hidden while <html> has class "js" (set by a tiny
+   inline script in each page's head, which removes it again if this file fails to
+   load), so the pages stay readable without JavaScript. Styles: "Motion" in styles.css. */
+(function () {
+  var root = document.documentElement;
+  window.__pdbAnim = true;
+  if (!('IntersectionObserver' in window) ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    root.classList.remove('js');
+    return;
+  }
+  var $$ = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+
+  /* ---- Home headline: letters roll in one after another ---- */
+  var title = document.querySelector('.h2-title');
+  if (title) {
+    title.setAttribute('aria-label', title.textContent.replace(/\s+/g, ' ').trim());
+    var n = 0;
+    $$('.h2-title > span').forEach(function (line) {
+      line.setAttribute('aria-hidden', 'true');
+      splitLetters(line);
+    });
+    title.classList.add('lettered');
+  }
+  function splitLetters(node) {
+    Array.prototype.slice.call(node.childNodes).forEach(function (c) {
+      if (c.nodeType === 1) { splitLetters(c); return; }
+      if (c.nodeType !== 3) return;
+      var frag = document.createDocumentFragment();
+      c.textContent.split(/(\s+)/).forEach(function (word) {
+        if (!word) return;
+        if (/^\s+$/.test(word)) { frag.appendChild(document.createTextNode(' ')); return; }
+        var w = document.createElement('span'); w.className = 'w';
+        word.split('').forEach(function (ch) {
+          var s = document.createElement('span');
+          s.className = 'ch'; s.textContent = ch;
+          s.style.setProperty('--d', (0.1 + 0.024 * n++).toFixed(3) + 's');
+          w.appendChild(s);
+        });
+        frag.appendChild(w);
+      });
+      node.replaceChild(frag, c);
+    });
+  }
+
+  /* ---- Closing band: the slogan lands word by word ---- */
+  var slogan = document.querySelector('.growband h2');
+  if (slogan) {
+    slogan.innerHTML = slogan.innerHTML
+      .replace(/(Connect\.|Learn\.|Compete\.)/g, '<span class="gw">$1</span>');
+    slogan.querySelector('.accent').classList.add('gw');
+  }
+
+  /* ---- What reveals on scroll ---- */
+  var wide = window.matchMedia('(min-width: 861px)').matches;
+  function tag(sel, kind) {
+    $$(sel).forEach(function (el) {
+      if (el.closest('[data-r]') || el.querySelector('[data-r]')) return;
+      el.setAttribute('data-r', kind);
+    });
+  }
+  // cards arrive one after another
+  tag('.feat-row .feat, .card3, .eventbar .ev, .ev-cta, .tiers > *, .champ-cards > *, ' +
+      '.showcase-grid > *, .icon-row > *, .vm-grid > *, .dir-grid > *, .faq > *, .track, ' +
+      '.contact-item', 'card');
+  tag('.growband .gw', 'word');
+  // photos slide in from the side they sit on
+  $$('.split > .media').forEach(function (m) {
+    m.setAttribute('data-r', !wide ? 'up' : (m.previousElementSibling ? 'right' : 'left'));
+  });
+  // headings sharpen into focus, text follows
+  tag('.section-title, .split h2, .cta-inner h2, .globe-copy h2, .pillar-h', 'blur');
+  tag('.section-sub, .split > div:not(.media) > *, .cta-inner p, .cta-inner > .btn, ' +
+      '.cta-final > *, .fineprint, .floorplan, .trophy, .section > .container > .hero-cta, ' +
+      '.globe-copy > *, .globe-stage', 'up');
+
+  function reveal(el, delay) {
+    if (el.classList.contains('in')) return;
+    io.unobserve(el);
+    el.style.setProperty('--d', (delay || 0).toFixed(2) + 's');
+    el.classList.add('in');
+  }
+  // once finished, hand the element back so its own hover effects work untouched
+  document.addEventListener('animationend', function (e) {
+    var el = e.target;
+    if (el.classList && el.classList.contains('in') && el.hasAttribute('data-r')) {
+      el.removeAttribute('data-r');
+      el.classList.remove('in');
+      el.classList.add('seen');
+      el.style.removeProperty('--d');
+    }
+  });
+
+  var io = new IntersectionObserver(function (entries) {
+    var order = new Map();
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      var p = en.target.parentElement, i = order.get(p) || 0;
+      order.set(p, i + 1);
+      reveal(en.target, Math.min(i, 7) * (en.target.getAttribute('data-r') === 'word' ? 0.22 : 0.1));
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+  $$('[data-r]').forEach(function (el) { io.observe(el); });
+
+  // never leave anything hidden: keyboard focus and the very end of the page
+  document.addEventListener('focusin', function (e) {
+    var el = e.target.closest && e.target.closest('[data-r]');
+    if (el) reveal(el, 0);
+  });
+
+  /* ---- Scroll-linked depth: hero photos drift slower than the page ---- */
+  var hero = document.querySelector('.hero2, .page-hero');
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var y = Math.max(0, window.scrollY);
+      if (hero && wide && y < hero.offsetHeight + 120) hero.style.setProperty('--sy', y + 'px');
+      if (window.innerHeight + y >= root.scrollHeight - 4) {
+        $$('[data-r]:not(.in)').forEach(function (el) {
+          if (el.getBoundingClientRect().bottom > 0) reveal(el, 0);
+        });
+      }
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();

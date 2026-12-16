@@ -619,8 +619,8 @@ body{overflow-x:clip}
 @keyframes m-edge-left{from{opacity:0;translate:-100% 0}35%{opacity:1}to{opacity:1;translate:0 0}}
 @keyframes m-edge-right{from{opacity:0;translate:100% 0}35%{opacity:1}to{opacity:1;translate:0 0}}
 .feat-row{overflow-x:clip}
-.js [data-r=edge-left].in{animation:m-edge-left 1.3s cubic-bezier(.22,.7,.3,1) var(--d,0s) both}
-.js [data-r=edge-right].in{animation:m-edge-right 1.3s cubic-bezier(.22,.7,.3,1) var(--d,0s) both}
+.js [data-r=edge-left].in{animation:m-edge-left 2.2s cubic-bezier(.35,.2,.2,1) var(--d,0s) both}
+.js [data-r=edge-right].in{animation:m-edge-right 2.2s cubic-bezier(.35,.2,.2,1) var(--d,0s) both}
 .js [data-r=blur].in{animation-name:m-blur;animation-duration:1.15s}
 .js [data-r=word].in{animation-name:m-word;animation-duration:.9s}
 

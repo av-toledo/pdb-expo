@@ -98,6 +98,7 @@
 
   // on the home page, whatever already shows below the hero waits for the headline
   var opening = !!title && window.scrollY < 40;
+  var nextEdge = 0;   // earliest time the next sliding highlight may start
   var io = new IntersectionObserver(function (entries) {
     var order = new Map(), wait = opening ? 2.2 : 0;
     opening = false;
@@ -106,7 +107,13 @@
       var p = en.target.parentElement, i = order.get(p) || 0;
       order.set(p, i + 1);
       var kind = en.target.getAttribute('data-r');
-      var gap = /^edge/.test(kind) ? 0.28 : kind === 'word' ? 0.22 : wait ? 0.18 : 0.1;
+      if (/^edge/.test(kind)) {   // strictly one after another, however fast the scroll
+        var now = performance.now() / 1000, start = Math.max(now + wait, nextEdge);
+        nextEdge = start + 0.55;
+        reveal(en.target, start - now);
+        return;
+      }
+      var gap = kind === 'word' ? 0.22 : wait ? 0.18 : 0.1;
       reveal(en.target, wait + Math.min(i, 7) * gap);
     });
   }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });

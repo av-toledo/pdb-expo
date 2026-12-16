@@ -58,15 +58,25 @@
 
     world.renderer().setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     var c = world.controls();
-    c.enableZoom = false; c.enablePan = false;
+    c.enableZoom = false; c.enablePan = false;   // the wheel and pinch keep scrolling the page
+    c.enableDamping = true; c.dampingFactor = 0.06;   // glides to a stop after a flick
+    c.rotateSpeed = touch ? 0.9 : 0.6;
     c.autoRotate = !still; c.autoRotateSpeed = 0.55;
-    if (touch) {                       // let a finger on the globe scroll the page
-      world.enablePointerInteraction(false);
-      stage.style.pointerEvents = 'none';
-    } else if (!still) {
-      stage.addEventListener('mouseenter', function () { c.autoRotate = false; });
-      stage.addEventListener('mouseleave', function () { c.autoRotate = true; });
-    }
+    // touch: sideways swipes turn the globe, up/down swipes still scroll the page
+    c.domElement.style.touchAction = 'pan-y';
+
+    var idle = null;
+    c.addEventListener('start', function () {
+      clearTimeout(idle);
+      c.autoRotate = false;
+      stage.classList.add('grabbing');
+      stage.parentElement.classList.add('used');     // hides the hint
+    });
+    c.addEventListener('end', function () {
+      stage.classList.remove('grabbing');
+      clearTimeout(idle);
+      if (!still) idle = setTimeout(function () { c.autoRotate = true; }, 2500);
+    });
     if ('ResizeObserver' in window) {
       new ResizeObserver(function () {
         world.width(stage.clientWidth).height(stage.clientHeight);

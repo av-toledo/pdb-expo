@@ -435,17 +435,21 @@ a{color:inherit;text-decoration:none}
 .brand-txt em{font-style:normal;font-size:9px;font-weight:500;color:#93a0b6;letter-spacing:3.5px;margin-top:2px}
 
 /* ---- HERO ---- */
-/* Manila Bay sits on top and stays solid until the towers end, then eases into
-   the show floor. One short crossfade, so the two photos never ghost together. */
-.hero2{position:relative;overflow:hidden;min-height:clamp(600px,37vw,800px);display:flex;align-items:center;background:#0a0d14}
-.hero2 .h2-city{position:absolute;left:-3%;bottom:0;width:74%;height:100%;object-fit:cover;object-position:left 50%;
-  z-index:1;filter:brightness(1.06) saturate(1.2);
-  -webkit-mask-image:linear-gradient(94deg,#000 76%,rgba(0,0,0,.86) 81%,rgba(0,0,0,.5) 87%,rgba(0,0,0,.15) 93%,transparent 98%);
-          mask-image:linear-gradient(94deg,#000 76%,rgba(0,0,0,.86) 81%,rgba(0,0,0,.5) 87%,rgba(0,0,0,.15) 93%,transparent 98%)}
+/* Manila Bay fills the hero; the show floor is a soft DIAGONAL wedge over it, top
+   right to lower left (same idea on phones). Keep the crossfade short so the two
+   photos never ghost together. --sign keeps the Paintless Dent Repair booth in view. */
+.hero2{--h:clamp(600px,37vw,800px);--pad:3vw;--w:54vw;
+  position:relative;overflow:hidden;min-height:var(--h);display:flex;align-items:center;background:#0a0d14}
+.hero2 .h2-city{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:cover;object-position:left 64%;
+  z-index:0;filter:brightness(1.06) saturate(1.2)}
 .hero2::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:linear-gradient(94deg,rgba(6,8,13,.8) 0%,rgba(6,8,13,.66) 28%,rgba(6,8,13,.42) 43%,rgba(6,8,13,.08) 55%,rgba(6,8,13,0) 62%)}
-.h2-right{position:absolute;right:0;top:0;width:52%;height:100%;z-index:0}
-.h2-right img{width:100%;height:100%;object-fit:cover;object-position:79% center}
+  background:linear-gradient(94deg,rgba(6,8,13,.8) 0%,rgba(6,8,13,.66) 28%,rgba(6,8,13,.42) 43%,rgba(6,8,13,.08) 58%,rgba(6,8,13,0) 66%)}
+.h2-right{position:absolute;right:0;top:0;width:var(--w);height:100%;z-index:1;
+  -webkit-mask-image:linear-gradient(to bottom right,transparent 50%,rgba(0,0,0,.24) 53.5%,rgba(0,0,0,.82) 58%,#000 61%);
+          mask-image:linear-gradient(to bottom right,transparent 50%,rgba(0,0,0,.24) 53.5%,rgba(0,0,0,.82) 58%,#000 61%)}
+.h2-right img{--sign:max(0px,min(var(--h)*.509 - var(--pad),var(--h)*1.833 - var(--w)));
+  width:100%;height:100%;object-fit:cover;object-position:right calc(var(--sign)*-1) center;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 24%);mask-image:linear-gradient(180deg,transparent,#000 24%)}
 .hero2-inner{position:relative;z-index:2;width:100%;padding-top:46px;padding-bottom:46px}
 .h2-title{font-family:'Oswald',sans-serif;font-weight:700;text-transform:uppercase;line-height:.93;color:#fff;letter-spacing:.5px}
 .h2-title .l1{display:block;font-size:clamp(34px,5.4vw,66px)}
@@ -513,7 +517,8 @@ a{color:inherit;text-decoration:none}
   font-size:clamp(26px,4.6vw,54px);letter-spacing:1px;color:#fff}
 
 /* ---- Home v2 responsive ---- */
-@media(max-width:1100px){.h2-right img{object-position:72% center}}
+@media(min-width:1700px){.hero2{--w:48vw}}
+@media(max-width:1100px){.hero2{--pad:2vw;--w:62vw}}
 @media(max-width:860px){
   .feat-row .container{grid-template-columns:repeat(2,1fr);gap:20px 0}
   .feat:nth-child(3){border-left:0}

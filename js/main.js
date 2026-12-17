@@ -29,6 +29,13 @@
     });
   });
 
+  // Language menu: close it on an outside click or Escape.
+  var lang = document.querySelector('details.lang');
+  if (lang) {
+    document.addEventListener('click', function (e) { if (!lang.contains(e.target)) lang.open = false; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lang.open = false; });
+  }
+
   // Visual-only forms (no backend yet): show a confirmation, disable inputs.
   document.querySelectorAll('form[data-demo]').forEach(function (f) {
     f.addEventListener('submit', function (e) {

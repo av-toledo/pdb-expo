@@ -28,6 +28,8 @@
     return out;
   }
 
+  var LANG = document.documentElement.lang;
+  var BASE = LANG === 'en' ? '' : '../';   // translated pages sit one folder down
   var START = { lat: 14, lng: still ? HUB.lng : HUB.lng + 14, altitude: 1.95 };
   var world = null, timer = null, visible = false;
 
@@ -35,8 +37,8 @@
     world = new window.Globe(stage, { animateIn: false })
       .width(stage.clientWidth).height(stage.clientHeight)
       .backgroundColor('rgba(0,0,0,0)')
-      .globeImageUrl('assets/globe/earth.jpg?v=1')
-      .bumpImageUrl('assets/globe/earth-bump.jpg?v=1')
+      .globeImageUrl(BASE + 'assets/globe/earth.jpg?v=1')
+      .bumpImageUrl(BASE + 'assets/globe/earth-bump.jpg?v=1')
       .showAtmosphere(true).atmosphereColor('#4fc3ff').atmosphereAltitude(0.26)
       .pointsData(CITIES.concat(HUB))
       .pointColor(function (d) { return d === HUB ? '#ffffff' : '#ff4356'; })
@@ -46,7 +48,7 @@
       .htmlElement(function () {
         var el = document.createElement('div');
         el.className = 'hub-pin';
-        el.innerHTML = '<i></i><i></i><i></i><b>' + HUB.name + '</b>';
+        el.innerHTML = '<i></i><i></i><i></i><b>' + ({ 'zh-Hans': '马尼拉', 'zh-Hant': '馬尼拉', ja: 'マニラ' }[LANG] || HUB.name) + '</b>';
         return el;
       })
       // fade the marker out when Manila turns to the far side
@@ -97,7 +99,7 @@
 
   function load() {
     var s = document.createElement('script');
-    s.src = 'js/vendor/globe.gl.min.js?v=1';
+    s.src = BASE + 'js/vendor/globe.gl.min.js?v=1';
     s.onload = function () { try { build(); } catch (e) { fail(); } };
     s.onerror = fail;
     document.head.appendChild(s);

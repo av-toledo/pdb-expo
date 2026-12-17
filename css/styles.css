@@ -687,3 +687,43 @@ body{overflow-x:clip}
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.js [data-r]{opacity:1!important}}
+
+/* ===== Languages (menu and pages built by tools/build_i18n.py) ===== */
+.lang{position:relative;order:3;flex:0 0 auto}
+.lang summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;height:40px;padding:0 10px;border-radius:8px;
+  color:#cdd6e3;font-family:'Oswald',sans-serif;font-weight:500;font-size:13.5px;white-space:nowrap}
+.lang summary::-webkit-details-marker{display:none}
+.lang summary:hover,.lang[open] summary{color:#fff;background:rgba(255,255,255,.06)}
+.lang svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6}
+.lang-menu{position:absolute;right:0;top:calc(100% + 10px);min-width:150px;padding:8px;background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;box-shadow:var(--shadow);z-index:70}
+.lang-menu a{display:block;padding:10px 12px;border-radius:8px;font-size:15px;color:#c4cdda}
+.lang-menu a:hover{background:rgba(216,32,58,.14);color:#fff}
+.lang-menu a[aria-current]{color:#fff;box-shadow:inset 3px 0 0 var(--red)}
+@media(min-width:1025px){.brand{flex:0 0 auto}.brand-txt i{white-space:nowrap}}
+@media(min-width:1025px) and (max-width:1340px){.lang summary span{display:none}.nav{gap:8px}.nav-links{gap:0}
+  .nav-links > li > a,.nav-links > li > .navlink{padding-left:8px;padding-right:8px}}
+@media(min-width:1025px) and (max-width:1180px){.nav-links > li > a,.nav-links > li > .navlink{padding-left:5px;padding-right:5px;font-size:12px;letter-spacing:0}
+  .brand-txt{display:none}}
+@media(max-width:1024px){
+  .lang{order:0;margin-left:auto}
+  .lang + .hamburger,.lang ~ .hamburger{margin-left:0}
+}
+@media(max-width:760px){
+  .nav{gap:8px}
+  .lang summary{width:40px;padding:0;justify-content:center}
+  .lang summary span{display:none}
+}
+@media(max-width:400px){.brand{gap:9px;min-width:0}.brand img{height:40px}.brand-txt i{font-size:9.5px}}
+/* Chinese and Japanese: system fonts, looser lines, no wide letter spacing */
+html:lang(zh-Hans) body{font-family:'Inter','PingFang SC','Microsoft YaHei','Noto Sans SC','Noto Sans CJK SC',sans-serif}
+html:lang(zh-Hant) body{font-family:'Inter','PingFang TC','Microsoft JhengHei','Noto Sans TC','Noto Sans CJK TC',sans-serif}
+html:lang(ja) body{font-family:'Inter','Hiragino Sans','Yu Gothic','Noto Sans JP','Noto Sans CJK JP',sans-serif;word-break:auto-phrase}
+html:is(:lang(zh),:lang(ja)) :is(h1,h2,h3):not(.h2-title){line-height:1.25;letter-spacing:.02em}
+html:is(:lang(zh),:lang(ja)) body{line-break:strict}
+html:is(:lang(zh),:lang(ja)) .h2-title .l4{font-family:inherit;font-weight:700;letter-spacing:.08em}
+html:is(:lang(zh),:lang(ja)) :is(h1,h2,h3,h4,p,li,a,span){overflow-wrap:anywhere}
+html:is(:lang(zh),:lang(ja)) :is(.nav-links,.btn,.lang) :is(a,span),html:is(:lang(zh),:lang(ja)) .btn{overflow-wrap:normal}
+/* right-hand menus open leftwards so they stay on screen */
+@media(min-width:1025px){.nav-links > li:nth-last-child(-n+3) .dropdown{left:auto;right:0}}
+.hub-pin b{white-space:nowrap}

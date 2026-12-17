@@ -737,3 +737,7 @@ html:is(:lang(zh),:lang(ja)) :is(.nav-links,.btn,.lang) :is(a,span),html:is(:lan
 @media(max-width:760px){.js .h2-slogan .accent{animation-delay:3.1s}}
 @media(prefers-reduced-motion:reduce){.js .h2-slogan .accent{animation:none}}
 .ribbon .grow{color:inherit}  /* red strip: stays white so it can be read */
+/* WhatsApp / Viber next to the phone number: underlined so they read as tappable, roomy touch area */
+a.chat{text-decoration:underline;text-decoration-color:rgba(255,59,80,.75);text-underline-offset:3px;padding:8px 0}
+a.chat:hover{color:#fff}
+footer a.chat{display:inline;white-space:nowrap}

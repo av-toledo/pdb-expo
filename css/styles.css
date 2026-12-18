@@ -523,11 +523,11 @@ a{color:inherit;text-decoration:none}
 .ev p{font-family:'Oswald',sans-serif;font-weight:600;font-size:18px;color:#fff;line-height:1.15;margin-top:1px}
 .ev small{color:#aeb8c8;font-size:12px}
 .ev-cta{text-align:center;display:inline-flex;align-items:center;gap:12px;
-  background:linear-gradient(90deg,#e1142e,#9c1424);transform:skewX(-10deg);padding:14px 26px;border-radius:4px;
+  background:linear-gradient(90deg,#e1142e,#9c1424);padding:14px 28px;border-radius:4px;
   box-shadow:0 10px 24px rgba(216,32,58,.3)}
-.ev-cta span{transform:skewX(10deg);font-family:'Oswald',sans-serif;font-weight:700;text-transform:uppercase;
+.ev-cta span{font-family:'Oswald',sans-serif;font-weight:700;text-transform:uppercase;
   font-size:15px;color:#fff;line-height:1.1}
-.ev-cta .arr{transform:skewX(10deg);color:#fff;font-size:22px}
+.ev-cta .arr{color:#fff;font-size:22px}
 
 /* ---- GROW BAND ---- */
 .growband{position:relative;overflow:hidden;text-align:center;background:linear-gradient(180deg,#06102e,#0a1f57);padding:48px 0}
@@ -550,7 +550,7 @@ a{color:inherit;text-decoration:none}
   .ev-cta{width:100%;max-width:440px;justify-content:center}
 }
 @media(max-width:760px){
-  .brand-txt em{display:none}
+  .brand-txt em{font-size:8.5px;letter-spacing:2.6px}
   .brand img{height:46px}
   /* Top-align the hero text so the title sits over the open sky, not the buildings */
   .hero2{align-items:flex-start;min-height:810px}
@@ -741,3 +741,22 @@ html:is(:lang(zh),:lang(ja)) :is(.nav-links,.btn,.lang) :is(a,span),html:is(:lan
 a.chat{text-decoration:underline;text-decoration-color:rgba(255,59,80,.75);text-underline-offset:3px;padding:8px 0}
 a.chat:hover{color:#fff}
 footer a.chat{display:inline;white-space:nowrap}
+/* ASIA-PACIFIC under the logo text: lined up on the left, shown on phones too */
+.brand-txt em{text-align:left;padding-left:0}
+/* Get Tickets under the three photo cards */
+.cards3-cta{display:flex;justify-content:center;padding:26px 0 6px}
+/* globe section: date + venue line under the heading */
+.globe-copy .globe-when{margin-top:14px;font-family:'Oswald',sans-serif;font-weight:500;font-size:15.5px;letter-spacing:.4px;color:#e6ecf5;max-width:none}
+/* footer: date and venue on their own lines */
+.foot-grid .foot-when{color:#dbe2ee;margin-bottom:2px}
+.foot-grid .foot-where{margin-top:0}
+/* footer on phones: closer sections, brighter links, comfortable tap targets */
+@media(max-width:760px){
+  .site-footer{padding:36px 0 22px}
+  .foot-grid{gap:20px}
+  .foot-grid h4{margin-bottom:4px}
+  .foot-grid a,.foot-grid p{color:#b9c4d6}
+  .foot-links a{display:flex;align-items:center;min-height:40px;margin:0}
+  .foot-links p{margin:2px 0 4px}
+  .foot-logo img{margin-bottom:10px}
+}

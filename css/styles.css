@@ -680,9 +680,9 @@ body{overflow-x:clip}
 .js .h2-right{translate:0 calc(var(--sy,0px)*.2)}
 .js .hero2-inner{translate:0 calc(var(--sy,0px)*.1)}
 
-/* one pass of light across "Grow." once the slogan has landed */
-.js .growband .accent.seen{background:linear-gradient(100deg,var(--red) 44%,#fff 50%,var(--red) 56%) 100% 0/300% 100%;
-  -webkit-background-clip:text;background-clip:text;color:transparent;animation:m-shine 1.5s ease-out .1s both}
+/* light keeps crossing "Grow." once the slogan has landed, same as in the hero */
+.js .growband .accent.seen{background:linear-gradient(100deg,var(--red) 42%,#fff 50%,var(--red) 58%) 100% 0/300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:grow-sheen 5.5s ease-in-out .1s infinite both}
 .growband .gw{display:inline-block}
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -784,3 +784,22 @@ html:not(.js) .h2-count,.h2-count[hidden],.h2-count [hidden]{display:none}
   .js .h2-count{animation-duration:.95s;animation-delay:1.35s}
 }
 @media(prefers-reduced-motion:reduce){.js .h2-count{animation:none}}
+
+/* event dates above the countdown */
+.h2-when{display:flex;align-items:center;gap:10px;margin-top:22px;font-family:'Oswald',sans-serif;font-weight:600;font-size:clamp(20px,1.9vw,26px);line-height:1.2;
+  letter-spacing:.03em;color:#fff;text-shadow:0 1px 8px rgba(6,8,13,.85)}
+.h2-when svg{width:22px;height:22px;flex:0 0 auto;stroke:#ff2d44;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.h2-when + .h2-count{margin-top:14px}
+.js .h2-when{animation:m-soft 1.3s cubic-bezier(.22,.7,.3,1) 2.05s both}
+@media(max-width:760px){.h2-when{margin-top:16px}.js .h2-when{animation-duration:.95s;animation-delay:1.3s}}
+
+/* "Grow" in the footer gets the same passing light */
+.js .site-footer .grow{background:linear-gradient(100deg,#ff3b50 42%,#fff 50%,#ff3b50 58%) 100% 0/300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:grow-sheen 5.5s ease-in-out infinite both}
+@media(prefers-reduced-motion:reduce){
+  .js .h2-when,.js .site-footer .grow,.js .growband .accent.seen{animation:none}
+}
+
+/* page headers without a photo: one even background that runs straight into the page */
+.page-hero.plain{border-bottom:0;background:linear-gradient(180deg,var(--bg-2),var(--bg))}
+.page-hero.plain::after{display:none}

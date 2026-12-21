@@ -393,5 +393,10 @@
  "Hours": "時間",
  "Minutes": "分",
  "Seconds": "秒",
- "Happening now in Manila": "マニラで開催中"
+ "Happening now in Manila": "マニラで開催中",
+ "PDB Expo 2027 Venue &amp; Travel": "PDB Expo 2027 会場・アクセス",
+ "PDB Expo 2027 Venue &amp; Travel — SMX Convention Center, Manila": "PDB Expo 2027 会場・アクセス — マニラ SMXコンベンションセンター",
+ "pdbexpo.com": "pdbexpo.com",
+ "Your email app should now be open with your message filled in. Press Send there to reach us. If nothing opened, write to admin@pdbexpo.com.": "メールアプリが開き、メッセージが入力された状態になっています。そこで「送信」を押してください。開かない場合は admin@pdbexpo.com までメールでご連絡ください。",
+ "Your email app should now be open with your registration filled in. Press Send there to finish. If nothing opened, write to admin@pdbexpo.com.": "メールアプリが開き、登録内容が入力された状態になっています。そこで「送信」を押すと完了です。開かない場合は admin@pdbexpo.com までメールでご連絡ください。"
 }

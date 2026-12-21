@@ -1,0 +1,16 @@
+# files Cloudflare should not publish
+.git
+.github
+.gitignore
+.nojekyll
+.DS_Store
+.wrangler
+node_modules
+wrangler.*
+package*.json
+README.md
+tools
+i18n
+preview
+translation-check
+*.sh

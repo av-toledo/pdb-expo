@@ -6,7 +6,6 @@
     </linearGradient>
   </defs>
   <rect width="760" height="500" fill="url(#g)"/>
-  <rect x="6" y="6" width="748" height="488" fill="none" stroke="#27324d" stroke-width="2" rx="10"/>
   <g opacity="0.9">
     <circle cx="380" cy="232" r="20" fill="none" stroke="#d8203a" stroke-width="3"/>
     <rect x="354" y="262" width="52" height="6" rx="3" fill="#33425f"/>

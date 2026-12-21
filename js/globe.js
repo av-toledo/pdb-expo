@@ -37,7 +37,7 @@
     world = new window.Globe(stage, { animateIn: false })
       .width(stage.clientWidth).height(stage.clientHeight)
       .backgroundColor('rgba(0,0,0,0)')
-      .globeImageUrl(BASE + 'assets/globe/earth.jpg?v=1')
+      .globeImageUrl(BASE + 'assets/globe/earth.webp?v=1')
       .bumpImageUrl(BASE + 'assets/globe/earth-bump.jpg?v=1')
       .showAtmosphere(true).atmosphereColor('#4fc3ff').atmosphereAltitude(0.26)
       .pointsData(CITIES.concat(HUB))

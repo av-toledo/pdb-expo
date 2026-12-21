@@ -1,5 +1,11 @@
 // ===== PDB Expo — nav interactions =====
 (function () {
+  // The old GitHub address forwards to the real one.
+  if (location.hostname === 'av-toledo.github.io') {
+    location.replace('https://pdbexpo.com' + location.pathname.replace(/^\/pdb-expo/, '') + location.search + location.hash);
+    return;
+  }
+
   var hamburger = document.getElementById('hamburger');
   var navLinks  = document.getElementById('navLinks');
 
@@ -61,15 +67,21 @@
     tick();
   }
 
-  // Visual-only forms (no backend yet): show a confirmation, disable inputs.
-  document.querySelectorAll('form[data-demo]').forEach(function (f) {
+  // Forms: there is no server behind them, so they open the visitor's own email app
+  // with everything filled in, addressed to the organizer.
+  document.querySelectorAll('form[data-mail]').forEach(function (f) {
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var note = f.querySelector('.form-note');
-      if (note) { note.hidden = false; }
-      f.querySelectorAll('input, select, textarea, button').forEach(function (el) {
-        el.disabled = true;
+      if (!f.reportValidity()) return;
+      var lines = [];
+      f.querySelectorAll('input, select, textarea').forEach(function (el) {
+        var label = f.querySelector('label[for="' + el.id + '"]');
+        if (el.value.trim()) lines.push((label ? label.textContent.trim() : el.id) + ': ' + el.value.trim());
       });
+      var note = f.querySelector('.form-note');
+      if (note) { note.hidden = false; note.scrollIntoView({ block: 'nearest' }); }
+      location.href = 'mailto:admin@pdbexpo.com?subject=' + encodeURIComponent(f.dataset.mail) +
+        '&body=' + encodeURIComponent(lines.join('\r\n'));
     });
   });
 })();

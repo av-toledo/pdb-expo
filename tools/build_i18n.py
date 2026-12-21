@@ -150,7 +150,7 @@ def add_menu(html, folder, page):
             '<path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><span>%s</span></summary>'
             '\n      <div class="lang-menu">%s\n      </div></details><!-- /lang-switch -->' % (short, items))
     alts = '\n<!-- alternates -->' + ''.join('<link rel="alternate" hreflang="%s" href="%s">' % (code, url(f)) for f, code, _, _ in MENU) + '<!-- /alternates -->'
-    html, a = re.subn(r'(\n    <button class="hamburger")', lambda m: menu + '\n' + m.group(1), html, count=1)
+    html, a = re.subn(r'(\n    <button class="hamburger")', lambda m: menu + m.group(1), html, count=1)
     html, b = re.subn(r'(</title>)', lambda m: m.group(1) + alts, html, count=1)
     assert a == b == 1, page
     return html

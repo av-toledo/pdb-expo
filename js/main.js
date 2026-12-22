@@ -67,6 +67,11 @@
     tick();
   }
 
+  // contact.html?topic=championship picks that subject in the form
+  var topic = new URLSearchParams(location.search).get('topic');
+  var subj = topic && document.querySelector('#c-subj option[value="' + topic + '"]');
+  if (subj) subj.selected = true;
+
   // Forms: there is no server behind them, so they open the visitor's own email app
   // with everything filled in, addressed to the organizer.
   document.querySelectorAll('form[data-mail]').forEach(function (f) {

@@ -66,7 +66,7 @@
     el.setAttribute('data-r', i % 2 ? 'edge-right' : 'edge-left');
   });
   // cards arrive one after another
-  tag('.feat-row .feat, .card3, .eventbar .ev, .ev-cta, .tiers > *, .champ-cards > *, ' +
+  tag('.feat-row .feat, .card3, .eventbar .ev, .ev-cta, .tiers > *, .champ-cards > *, .div-grid > *, .podium > *, ' +
       '.showcase-grid > *, .icon-row > *, .vm-grid > *, .dir-grid > *, .faq > *, .track, ' +
       '.contact-item', 'card');
   tag('.growband .gw', 'word');

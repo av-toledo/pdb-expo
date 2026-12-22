@@ -1,0 +1,23 @@
+# While the site shows "Coming Soon", every old page address lands on it.
+/zh-hans/* / 302
+/zh-hant/* / 302
+/ja/* / 302
+/about / 302
+/championships / 302
+/contact / 302
+/expo / 302
+/faq / 302
+/register / 302
+/schedule / 302
+/summit / 302
+/venue / 302
+/about.html / 302
+/championships.html / 302
+/contact.html / 302
+/expo.html / 302
+/faq.html / 302
+/register.html / 302
+/schedule.html / 302
+/summit.html / 302
+/venue.html / 302
+/sitemap.xml / 302

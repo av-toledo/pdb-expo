@@ -14,3 +14,4 @@ i18n
 preview
 translation-check
 *.sh
+.claude

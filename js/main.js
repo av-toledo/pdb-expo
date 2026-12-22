@@ -1,10 +1,5 @@
 // ===== PDB Expo — nav interactions =====
 (function () {
-  // The old GitHub address forwards to the real one.
-  if (location.hostname === 'av-toledo.github.io') {
-    location.replace('https://pdbexpo.com' + location.pathname.replace(/^\/pdb-expo/, '') + location.search + location.hash);
-    return;
-  }
 
   var hamburger = document.getElementById('hamburger');
   var navLinks  = document.getElementById('navLinks');

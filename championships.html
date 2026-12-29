@@ -13,20 +13,20 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PDB Expo">
 <meta property="og:title" content="Dent Masters Championship — PDB Expo 2027, Manila">
-<meta property="og:description" content="Dent Masters Championship at PDB Expo: Individual and Tag Team paintless dent repair (PDR) competition in Manila, December 17–19, 2027. Divisions, scoring, rules and prizes.">
+<meta property="og:description" content="Dent Masters Championship at PDB Expo: Individual and Tag Team paintless dent repair (PDR) competition in Manila, December 17–19, 2027. Divisions, rules, prizes and the competitor waitlist.">
 <meta property="og:url" content="https://pdbexpo.com/championships">
 <meta property="og:image" content="https://pdbexpo.com/assets/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><!-- /alternates -->
-<meta name="description" content="Dent Masters Championship at PDB Expo: Individual and Tag Team paintless dent repair (PDR) competition in Manila, December 17–19, 2027. Divisions, scoring, rules and prizes.">
+<meta name="description" content="Dent Masters Championship at PDB Expo: Individual and Tag Team paintless dent repair (PDR) competition in Manila, December 17–19, 2027. Divisions, rules, prizes and the competitor waitlist.">
 <link rel="icon" href="assets/logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=77">
-<script>/* show content again if js/animate.js never loads */
-(function(d){d.classList.add('js');setTimeout(function(){window.__pdbAnim||d.classList.remove('js')},3500)})(document.documentElement)</script>
+<link rel="stylesheet" href="css/styles.css?v=78">
+<script>/* show content again if js/animate.js never loads; html.live = the public site at pdbexpo.com */
+(function(d){d.classList.add('js');/(^|\.)pdbexpo\.com$/.test(location.hostname)&&d.classList.add('live');setTimeout(function(){window.__pdbAnim||d.classList.remove('js')},3500)})(document.documentElement)</script>
 </head>
 <body>
 
@@ -61,7 +61,8 @@
         <ul class="dropdown">
           <li><a href="championships.html#individual">Individual Championship</a></li>
           <li><a href="championships.html#tag-team">Tag Team Championship</a></li>
-          <li><a href="championships.html#scoring">Scoring &amp; Rules</a></li>
+          <li><a href="championships.html#rules">Championship Rules</a></li>
+          <li><a href="championships.html#waitlist">Competitor Waitlist</a></li>
           <li><a href="championships.html#awards">Awards &amp; Prizes</a></li>
         </ul>
       </li>
@@ -125,16 +126,21 @@
 <section class="ch-hero">
   <div class="container ch-hero-grid">
     <div>
-      <h1>Dent Masters Championship<span class="tm">™</span></h1>
-      <p class="sub-strong">Bring your tools. Show us your finish.</p>
-      <p class="lead">Put your paintless dent repair (PDR) skills to the test at PDB Expo in Manila. Compete solo or bring a partner for the Tag Team Championship.</p>
-      <p class="ch-when"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>December 17–19, 2027</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>SMX Convention Center Manila</span></p>
+      <p class="ch-eyebrow">International PDR Competition</p>
+      <h1>Dent Masters Championship</h1>
+      <p class="sub-strong">Bring Your Skills. Prove Your Mastery.</p>
+      <p class="lead">Challenge your precision, craftsmanship and expertise against paintless dent repair professionals from around the world. Compete individually or as a team.</p>
+      <ul class="ch-facts">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Bring your own tools or use selected tools provided by PDB Expo.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>December 17–19, 2027</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>SMX Convention Center, Manila, Philippines</span></li>
+      </ul>
       <div class="hero-cta">
-        <a class="btn btn-red" href="contact.html?topic=championship#sponsor-inquiry">Get Championship Updates <i class="arr">›</i></a>
+        <a class="btn btn-red" href="#waitlist">Join the Competitor Waitlist <i class="arr">›</i></a>
         <a class="btn btn-ghost" href="#divisions">Choose Your Division <i class="arr">›</i></a>
       </div>
     </div>
-    <!-- photo placeholder: one photo from a real PDR competition, used with permission, with a caption naming the event -->
+    <!-- photo placeholder: one real photo from a PDR competition, used with permission, with a caption naming the event -->
     <figure class="ph ph-hero" role="img" aria-label="Photo coming soon"><span>Competition photo coming soon</span></figure>
   </div>
 </section>
@@ -145,68 +151,74 @@
     <h2 class="section-title">Choose Your Division</h2>
     <div class="div-grid">
       <article class="div-card" id="individual">
+        <svg class="div-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
         <h3>Individual Championship</h3>
+        <p class="div-sum">Individual technicians compete in timed paintless dent repair challenges.</p>
         <div class="round">
-          <p class="round-tag">Semifinals · One dent · 30 minutes</p>
-          <p>Draw a number before the vehicle is revealed. Once you see the vehicle, match your number to the dent you’ll repair on a door, quarter panel, fender, or tailgate. The highest-scoring technician in each group advances to the finals.</p>
+          <p class="round-tag">Qualifying Round</p>
+          <p class="round-time">30 min</p>
+          <p>One dent. Draw a number before the vehicle is revealed. Once you see the vehicle, match your number to the dent you’ll repair on a door, quarter panel, fender, or tailgate. The highest-scoring technician in each group advances to the Final Round.</p>
         </div>
         <div class="round">
-          <p class="round-tag">Finals · Two panels · 50 minutes total</p>
-          <p>Repair the door first, then the assigned fender or quarter panel. All finalists get the same panel combination. Judges score each repair separately, and the three highest final totals place first, second, and third.</p>
+          <p class="round-tag">Final Round</p>
+          <p class="round-time">50 min</p>
+          <p>Two panels. Repair the door first, then the assigned fender or quarter panel. All finalists get the same panel combination. Judges score each repair separately, and the three highest final totals place first, second, and third.</p>
         </div>
       </article>
       <article class="div-card" id="tag-team">
+        <svg class="div-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         <h3>Tag Team Championship</h3>
+        <p class="div-sum">Team members compete for a combined team score.</p>
         <div class="round">
-          <p class="round-tag">Two technicians · Two dents · One team score</p>
+          <p class="round-tag">Competition Time</p>
+          <p class="round-time">45 min</p>
+          <p class="round-line">Two technicians. Two dents. One team score.</p>
           <p>Each teammate starts on an assigned dent. Add your two repair scores together. Need your partner to take over? Your team can request one handoff with the floor official’s approval. One technician may work on that repair at a time, and the team clock keeps running.</p>
         </div>
       </article>
     </div>
-  </div>
-</section>
-
-<!-- ===== SCORING ===== -->
-<section class="section panel" id="scoring">
-  <div class="container narrow">
-    <h2 class="section-title">How Judges Score Your Repair</h2>
-    <p class="section-sub">Each repair is worth up to 100 points.</p>
-    <table class="score-table">
-      <thead><tr><th scope="col">What judges look for</th><th scope="col">Points</th></tr></thead>
-      <tbody>
-        <tr><td>How closely the dent and body line return to their original shape</td><td><b>50</b><i style="--w:100%"></i></td></tr>
-        <tr><td>How smoothly the repair blends into the surrounding panel</td><td><b>30</b><i style="--w:60%"></i></td></tr>
-        <tr><td>The condition of the paint and surface after the repair</td><td><b>20</b><i style="--w:40%"></i></td></tr>
-      </tbody>
-    </table>
-    <div class="bonus">
-      <p class="round-tag">Individual Finals · The five-point bonus</p>
-      <p>Finish both repairs by 45:00, and earn five bonus points if each panel meets the clean-finish standard. You have 50:00 to complete both repairs. The floor official records your time when you declare both repairs complete and stop working.</p>
-      <p>The highest total wins. A finalist who scores 190 + 5 finishes at 195. A finalist who uses all 50 minutes and earns 196 places higher.</p>
+    <div class="ch-note">
+      <p class="round-tag">Division Registration</p>
+      <p>Technicians may compete in both divisions. Separate registration and entry fees are required for each division.</p>
     </div>
   </div>
 </section>
 
-<!-- ===== RULES & JUDGING ===== -->
-<section class="section" id="rules">
+<!-- ===== RULES ===== -->
+<section class="section panel" id="rules">
   <div class="container narrow">
-    <h2 class="section-title">Rules &amp; Judging</h2>
+    <div class="ch-notice">
+      <h3>Competition Notice</h3>
+      <p>Competition formats, schedules and requirements are subject to revision. Essential entry terms will be available before registration and payment. Registered competitors will receive the official competition rules in advance. Specific challenge details and assignments will be disclosed on competition day.</p>
+    </div>
+    <h2 class="section-title">General Championship Rules</h2>
     <div class="faq">
       <details>
-        <summary>Competition rules</summary>
-        <ul class="rule-list">
-          <li>Stop working when time is called. Judges score the panel as it stands, including any unfinished areas, waves, or new damage.</li>
-          <li>In Tag Team, get the floor official’s approval before handing off a repair. An unauthorized handoff can result in a deduction.</li>
-          <li>Working after the stop signal, using a prohibited method, knowingly accepting outside coaching, or tampering can lead to disqualification.</li>
-          <li>If Individual Finals totals tie, the higher repair score before the bonus takes precedence. If those scores also tie and both finalists earned the bonus, the faster official time places higher. For remaining ties, judges compare contour scores, then blend scores. The head judge makes the final determination if needed.</li>
-        </ul>
+        <summary>Eligibility &amp; registration</summary>
+        <p>Competitors must complete registration for their selected division and satisfy the published entry requirements. Participation is subject to confirmation.</p>
       </details>
       <details>
-        <summary>How ties are broken</summary>
-        <p>One point is enough to win, but different repairs can earn the same total. One technician might score 48 + 27 + 20 = 95 and another 46 + 29 + 20 = 95. The first technician places higher because they restored the original contour more accurately.</p>
-        <p>For an exact tie affecting a podium spot, judges compare contour first, then blend. If those are also equal, the head judge inspects the tied panels side by side, using entry numbers and the same lighting, and makes the final placement based on the finish.</p>
+        <summary>Competition format &amp; time limits</summary>
+        <p>Competitors must follow the announced round format, assigned repair panels and designated time limits. Repairs must stop when the allotted time expires.</p>
+      </details>
+      <details>
+        <summary>Tools &amp; equipment</summary>
+        <p>Only equipment and repair methods permitted under the official competition rules may be used. Competitors will receive equipment requirements in advance.</p>
+      </details>
+      <details>
+        <summary>Judging &amp; evaluation</summary>
+        <p>Repairs will be evaluated on repair quality, finish, workmanship and compliance with competition requirements. Division-specific scoring and tie-breaking procedures will be provided in the official rules.</p>
+      </details>
+      <details>
+        <summary>Conduct &amp; fair play</summary>
+        <p>Competitors must follow officials’ instructions, respect assigned work areas and compete fairly. Unauthorized assistance or rule violations may result in penalties or disqualification under the official rules.</p>
+      </details>
+      <details>
+        <summary>Results &amp; awards</summary>
+        <p>Championship placements and awards will be determined in accordance with the official competition rules. Prize and award details will be announced separately.</p>
       </details>
     </div>
+    <p class="rules-foot">These are general public guidelines. The official competition rules govern registered competitors.</p>
   </div>
 </section>
 
@@ -255,14 +267,29 @@
   </div>
 </section>
 
-<!-- ===== COMPETITOR REGISTRATION ===== -->
-<section class="section cta-bar" id="enter">
-  <div class="container cta-inner">
-    <div>
-      <h2>Competitor Registration</h2>
-      <p>Competitor entries are not open yet. Get championship updates and we’ll let you know when the entry form opens.</p>
-    </div>
-    <a class="btn btn-red" href="contact.html?topic=championship#sponsor-inquiry">Get Championship Updates <i class="arr">›</i></a>
+<!-- ===== COMPETITOR WAITLIST ===== -->
+<section class="section" id="waitlist">
+  <div class="container narrow">
+    <form class="form waitlist" data-mail="PDB Expo — Championship Waitlist" novalidate>
+      <div class="waitlist-head">
+        <h2>Join the Championship Waitlist</h2>
+        <p>Be among the first to know when competitor registration opens.</p>
+      </div>
+      <p class="form-note" hidden>Your email app should now be open with your details filled in. Press Send there to join the waitlist. If nothing opened, write to admin@pdbexpo.com.</p>
+      <div class="field full"><label for="w-name">Full name</label><input id="w-name" type="text" placeholder="Enter your name" autocomplete="name" required></div>
+      <div class="field full"><label for="w-email">Email address</label><input id="w-email" type="email" placeholder="Enter your email" autocomplete="email" required></div>
+      <div class="field full"><label for="w-country">Country</label>
+        <!-- js/main.js lists every country, named in the page's language -->
+        <select id="w-country" data-countries required><option value="">Select your country</option></select>
+      </div>
+      <fieldset class="field full radios">
+        <legend>Preferred division</legend>
+        <div class="radio"><input type="radio" id="w-div-1" name="w-div" value="Individual" required><label for="w-div-1">Individual</label></div>
+        <div class="radio"><input type="radio" id="w-div-2" name="w-div" value="Tag Team"><label for="w-div-2">Tag Team</label></div>
+        <div class="radio"><input type="radio" id="w-div-3" name="w-div" value="Both"><label for="w-div-3">Both</label></div>
+      </fieldset>
+      <button class="btn btn-red" type="submit">Join Waitlist</button>
+    </form>
   </div>
 </section>
 
@@ -294,9 +321,7 @@
         <h4>Contact</h4>
         <p><span>Mary Reasonover Toledo</span>, Founder &amp; Organizer</p>
         <a href="mailto:admin@pdbexpo.com">admin@pdbexpo.com</a>
-        <a href="tel:+16192085321">+1 619-208-5321</a>
-        <a href="https://wa.me/16192085321" target="_blank" rel="noopener">WhatsApp</a>
-        <a href="viber://chat?number=%2B16192085321">Viber</a>
+        <p class="foot-phone"><a href="tel:+16192085321">+1 619-208-5321</a> (<a class="chat" href="https://wa.me/16192085321" target="_blank" rel="noopener">WhatsApp</a>) (<a class="chat" href="viber://chat?number=%2B16192085321">Viber</a>)</p>
       </div>
     </div>
     <div class="foot-bottom">
@@ -307,7 +332,7 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=10"></script>
+<script src="js/main.js?v=11"></script>
 <script src="js/animate.js?v=8"></script>
 </body>
 </html>

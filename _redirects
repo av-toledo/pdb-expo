@@ -1,0 +1,11 @@
+# Read by Cloudflare only (pdbexpo.com). GitHub Pages ignores this file.
+# While the Championship page is being reworked, pdbexpo.com sends its address to the home page.
+# The GitHub preview (av-toledo.github.io/pdb-expo) still shows it. Delete these lines to publish it.
+/championships / 302
+/championships.html / 302
+/zh-hans/championships /zh-hans/ 302
+/zh-hans/championships.html /zh-hans/ 302
+/zh-hant/championships /zh-hant/ 302
+/zh-hant/championships.html /zh-hant/ 302
+/ja/championships /ja/ 302
+/ja/championships.html /ja/ 302

@@ -38,3 +38,11 @@ About · Championships & Showcases · Expo · Summit · Contact · Register
 ## Brand
 Navy `#080c16` · Red `#d8203a` · Blue `#1d4ed8` · Silver `#c9d2df`
 Fonts: Oswald (headings) + Inter (body), loaded from Google Fonts.
+
+## Publishing
+
+- `main` is the website. Pushing it publishes **pdbexpo.com** (Cloudflare) and the preview at
+  **av-toledo.github.io/pdb-expo** (GitHub Pages).
+- The Championship page is hidden on pdbexpo.com only, while it is reworked: see `_redirects`,
+  `.assetsignore`, `HIDDEN` in `tools/build_i18n.py`, and `html.live` in `css/styles.css` / `js/main.js`.
+  The GitHub preview still shows it.

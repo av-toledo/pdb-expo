@@ -146,9 +146,16 @@ def public(folder, page):
     return BASE + (folder + '/' if folder else '') + ('' if stem == 'index' else stem)
 
 
+# Pages left out of the sitemap while pdbexpo.com hides them (the GitHub preview still shows them).
+# The page itself is hidden in css/styles.css and js/main.js, and _redirects sends its address home.
+HIDDEN = {'championships.html'}
+
+
 def sitemap():
     rows = []
     for p in pages():
+        if p.name in HIDDEN:
+            continue
         alts = ''.join('<xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % (code, public(f, p.name)) for f, code, _, _ in MENU)
         rows += ['<url><loc>%s</loc>%s</url>' % (public(f, p.name), alts) for f, _, _, _ in MENU]
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '

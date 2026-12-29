@@ -84,9 +84,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=77">
-<script>/* show content again if js/animate.js never loads */
-(function(d){d.classList.add('js');setTimeout(function(){window.__pdbAnim||d.classList.remove('js')},3500)})(document.documentElement)</script>
+<link rel="stylesheet" href="css/styles.css?v=78">
+<script>/* show content again if js/animate.js never loads; html.live = the public site at pdbexpo.com */
+(function(d){d.classList.add('js');/(^|\.)pdbexpo\.com$/.test(location.hostname)&&d.classList.add('live');setTimeout(function(){window.__pdbAnim||d.classList.remove('js')},3500)})(document.documentElement)</script>
 </head>
 <body class="home2">
 
@@ -121,7 +121,8 @@
         <ul class="dropdown">
           <li><a href="championships.html#individual">Individual Championship</a></li>
           <li><a href="championships.html#tag-team">Tag Team Championship</a></li>
-          <li><a href="championships.html#scoring">Scoring &amp; Rules</a></li>
+          <li><a href="championships.html#rules">Championship Rules</a></li>
+          <li><a href="championships.html#waitlist">Competitor Waitlist</a></li>
           <li><a href="championships.html#awards">Awards &amp; Prizes</a></li>
         </ul>
       </li>
@@ -320,9 +321,7 @@
         <h4>Contact</h4>
         <p><span>Mary Reasonover Toledo</span>, Founder &amp; Organizer</p>
         <a href="mailto:admin@pdbexpo.com">admin@pdbexpo.com</a>
-        <a href="tel:+16192085321">+1 619-208-5321</a>
-        <a href="https://wa.me/16192085321" target="_blank" rel="noopener">WhatsApp</a>
-        <a href="viber://chat?number=%2B16192085321">Viber</a>
+        <p class="foot-phone"><a href="tel:+16192085321">+1 619-208-5321</a> (<a class="chat" href="https://wa.me/16192085321" target="_blank" rel="noopener">WhatsApp</a>) (<a class="chat" href="viber://chat?number=%2B16192085321">Viber</a>)</p>
       </div>
     </div>
     <div class="foot-bottom">
@@ -334,7 +333,7 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=10"></script>
+<script src="js/main.js?v=11"></script>
 <script src="js/animate.js?v=8"></script>
 <script src="js/globe.js?v=7"></script>
 </body>

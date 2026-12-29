@@ -15,3 +15,5 @@ preview
 translation-check
 *.sh
 .claude
+# hidden on pdbexpo.com while it is reworked (see _redirects); remove to publish it
+championships.html

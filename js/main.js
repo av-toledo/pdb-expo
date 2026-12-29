@@ -91,6 +91,7 @@
   // page's head); any other link to it opens the contact form on "Championship Updates".
   if (document.documentElement.classList.contains('live')) {
     document.querySelectorAll('a[href^="championships.html"]').forEach(function (a) {
+      if (a.closest('.nav-links, .foot-links')) return;   // those stay as they are, hidden by the css
       a.href = 'contact.html?topic=championship#sponsor-inquiry';
     });
   }

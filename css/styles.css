@@ -926,3 +926,4 @@ html:is(:lang(zh),:lang(ja)) .ch-hero h1{line-height:1.2}
 .navy .section.cta-bar{background:radial-gradient(700px 300px at 80% 50%,rgba(216,32,58,.2),transparent 60%),linear-gradient(180deg,#0a1f57,#081744)}
 .navy .page-hero{border-bottom-color:rgba(120,160,255,.18)}
 .navy .vm-card{background:rgba(10,28,82,.55);border-color:rgba(120,160,255,.2)}
+.waitlist .form-hint{margin-top:-6px;color:#9aa6bb;font-size:13.5px}

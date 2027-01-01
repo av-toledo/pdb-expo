@@ -524,5 +524,11 @@
  "Enter your full name": "請輸入您的全名",
  "Select Your Division": "選擇組別",
  "Both Divisions": "兩個組別都參加",
- "Separate entry fees are required for each division.": "每個組別需分別繳交參賽費。"
+ "Separate entry fees are required for each division.": "每個組別需分別繳交參賽費。",
+ "<1>Register to Compete <2>›</2></1> <3>View Championship Details <4>›</4></3>": "<1>報名參賽 <2>›</2></1> <3>查看錦標賽詳情 <4>›</4></3>",
+ "You must have 3+ years of PDR experience to be eligible to compete.": "參賽者須具備 3 年以上 PDR 經驗。",
+ "Official Competition Rulebook": "官方競賽規則手冊",
+ "Registered competitors will receive the official competition rulebook, including detailed judging criteria, scoring guidelines, and preparation requirements, upon registration.": "已報名的參賽者將於報名後收到官方競賽規則手冊，其中包括詳細的評審標準、評分指南與賽前準備要求。",
+ "Short bio": "個人簡介",
+ "Tell us about yourself and your PDR experience": "請介紹您自己以及您的 PDR 經驗"
 }

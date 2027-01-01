@@ -524,5 +524,11 @@
  "Enter your full name": "氏名（フルネーム）を入力",
  "Select Your Division": "部門を選択",
  "Both Divisions": "両方の部門",
- "Separate entry fees are required for each division.": "部門ごとに個別のエントリー料が必要です。"
+ "Separate entry fees are required for each division.": "部門ごとに個別のエントリー料が必要です。",
+ "<1>Register to Compete <2>›</2></1> <3>View Championship Details <4>›</4></3>": "<1>競技者として登録 <2>›</2></1> <3>選手権の詳細を見る <4>›</4></3>",
+ "You must have 3+ years of PDR experience to be eligible to compete.": "出場には3年以上のPDR経験が必要です。",
+ "Official Competition Rulebook": "公式競技ルールブック",
+ "Registered competitors will receive the official competition rulebook, including detailed judging criteria, scoring guidelines, and preparation requirements, upon registration.": "登録した競技者には、詳しい審査基準、採点ガイドライン、準備要件を含む公式競技ルールブックを登録時にお送りします。",
+ "Short bio": "自己紹介",
+ "Tell us about yourself and your PDR experience": "ご自身とPDRの経験について教えてください"
 }

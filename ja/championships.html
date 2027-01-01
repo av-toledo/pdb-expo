@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/styles.css?v=80">
+<link rel="stylesheet" href="../css/styles.css?v=81">
 <script>/* show content again if js/animate.js never loads; html.live = the public site at pdbexpo.com */
 (function(d){d.classList.add('js');/(^|\.)pdbexpo\.com$/.test(location.hostname)&&d.classList.add('live');setTimeout(function(){window.__pdbAnim||d.classList.remove('js')},3500)})(document.documentElement)</script>
 </head>
@@ -177,7 +177,9 @@
       <p class="round-tag">部門ごとの登録</p>
       <p>技術者は両方の部門に出場できます。部門ごとに個別の登録とエントリー料が必要です。</p>
     </div>
-    <div class="ch-join"><a class="btn btn-red" href="#register">Dent Masters選手権に参加する <i class="arr">›</i></a></div>
+    <div class="ch-join">
+      <a class="btn btn-red" href="#register">競技者として登録 <i class="arr">›</i></a> <a class="btn btn-ghost" href="#rules">選手権の詳細を見る <i class="arr">›</i></a>
+    </div>
   </div>
 </section>
 
@@ -193,6 +195,7 @@
       <details>
         <summary>参加資格と登録</summary>
         <p>競技者は選択した部門の登録を完了し、公開されたエントリー要件を満たす必要があります。参加は確認をもって確定します。</p>
+        <p>出場には3年以上のPDR経験が必要です。</p>
       </details>
       <details>
         <summary>競技形式と制限時間</summary>
@@ -215,7 +218,10 @@
         <p>選手権の順位と表彰は公式競技ルールに従って決定されます。</p>
       </details>
     </div>
-    <p class="rules-foot">これは一般向けのガイドラインです。登録した競技者には公式競技ルールが適用されます。</p>
+    <div class="rulebook">
+      <h3>公式競技ルールブック</h3>
+      <p>登録した競技者には、詳しい審査基準、採点ガイドライン、準備要件を含む公式競技ルールブックを登録時にお送りします。</p>
+    </div>
   </div>
 </section>
 
@@ -285,6 +291,7 @@
         <div class="radio"><input type="radio" id="w-div-2" name="w-div" value="Tag Team Championship"><label for="w-div-2">タッグチーム選手権</label></div>
         <div class="radio"><input type="radio" id="w-div-3" name="w-div" value="Both Divisions"><label for="w-div-3">両方の部門</label></div>
       </fieldset>
+      <div class="field full"><label for="w-bio">自己紹介</label><textarea id="w-bio" placeholder="ご自身とPDRの経験について教えてください" required></textarea></div>
       <p class="form-hint">部門ごとに個別のエントリー料が必要です。</p>
       <button class="btn btn-red" type="submit">今すぐ登録</button>
     </form>

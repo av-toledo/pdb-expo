@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/styles.css?v=80">
+<link rel="stylesheet" href="../css/styles.css?v=81">
 <script>/* show content again if js/animate.js never loads; html.live = the public site at pdbexpo.com */
 (function(d){d.classList.add('js');/(^|\.)pdbexpo\.com$/.test(location.hostname)&&d.classList.add('live');setTimeout(function(){window.__pdbAnim||d.classList.remove('js')},3500)})(document.documentElement)</script>
 </head>
@@ -177,7 +177,9 @@
       <p class="round-tag">組別報名</p>
       <p>技師可同時參加兩個組別。每個組別需分別報名並分別繳交參賽費。</p>
     </div>
-    <div class="ch-join"><a class="btn btn-red" href="#register">報名參加 Dent Masters 錦標賽 <i class="arr">›</i></a></div>
+    <div class="ch-join">
+      <a class="btn btn-red" href="#register">報名參賽 <i class="arr">›</i></a> <a class="btn btn-ghost" href="#rules">查看錦標賽詳情 <i class="arr">›</i></a>
+    </div>
   </div>
 </section>
 
@@ -193,6 +195,7 @@
       <details>
         <summary>參賽資格與報名</summary>
         <p>參賽者須完成所選組別的報名，並符合公布的參賽要求。參賽資格以確認為準。</p>
+        <p>參賽者須具備 3 年以上 PDR 經驗。</p>
       </details>
       <details>
         <summary>比賽形式與時間限制</summary>
@@ -215,7 +218,10 @@
         <p>錦標賽名次與獎項將依照正式競賽規則決定。</p>
       </details>
     </div>
-    <p class="rules-foot">以上為公開的一般性指引。已報名參賽者以正式競賽規則為準。</p>
+    <div class="rulebook">
+      <h3>官方競賽規則手冊</h3>
+      <p>已報名的參賽者將於報名後收到官方競賽規則手冊，其中包括詳細的評審標準、評分指南與賽前準備要求。</p>
+    </div>
   </div>
 </section>
 
@@ -285,6 +291,7 @@
         <div class="radio"><input type="radio" id="w-div-2" name="w-div" value="Tag Team Championship"><label for="w-div-2">團隊接力錦標賽</label></div>
         <div class="radio"><input type="radio" id="w-div-3" name="w-div" value="Both Divisions"><label for="w-div-3">兩個組別都參加</label></div>
       </fieldset>
+      <div class="field full"><label for="w-bio">個人簡介</label><textarea id="w-bio" placeholder="請介紹您自己以及您的 PDR 經驗" required></textarea></div>
       <p class="form-hint">每個組別需分別繳交參賽費。</p>
       <button class="btn btn-red" type="submit">立即報名</button>
     </form>

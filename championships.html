@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=80">
+<link rel="stylesheet" href="css/styles.css?v=81">
 <script>/* show content again if js/animate.js never loads; html.live = the public site at pdbexpo.com */
 (function(d){d.classList.add('js');/(^|\.)pdbexpo\.com$/.test(location.hostname)&&d.classList.add('live');setTimeout(function(){window.__pdbAnim||d.classList.remove('js')},3500)})(document.documentElement)</script>
 </head>
@@ -180,7 +180,10 @@
       <p class="round-tag">Division Registration</p>
       <p>Technicians may compete in both divisions. Separate registration and entry fees are required for each division.</p>
     </div>
-    <div class="ch-join"><a class="btn btn-red" href="#register">Join the Dent Masters Championship <i class="arr">›</i></a></div>
+    <div class="ch-join">
+      <a class="btn btn-red" href="#register">Register to Compete <i class="arr">›</i></a>
+      <a class="btn btn-ghost" href="#rules">View Championship Details <i class="arr">›</i></a>
+    </div>
   </div>
 </section>
 
@@ -196,6 +199,7 @@
       <details>
         <summary>Eligibility &amp; registration</summary>
         <p>Competitors must complete registration for their selected division and satisfy the published entry requirements. Participation is subject to confirmation.</p>
+        <p>You must have 3+ years of PDR experience to be eligible to compete.</p>
       </details>
       <details>
         <summary>Competition format &amp; time limits</summary>
@@ -218,7 +222,10 @@
         <p>Championship placements and awards will be determined in accordance with the official competition rules.</p>
       </details>
     </div>
-    <p class="rules-foot">These are general public guidelines. The official competition rules govern registered competitors.</p>
+    <div class="rulebook">
+      <h3>Official Competition Rulebook</h3>
+      <p>Registered competitors will receive the official competition rulebook, including detailed judging criteria, scoring guidelines, and preparation requirements, upon registration.</p>
+    </div>
   </div>
 </section>
 
@@ -288,6 +295,7 @@
         <div class="radio"><input type="radio" id="w-div-2" name="w-div" value="Tag Team Championship"><label for="w-div-2">Tag Team Championship</label></div>
         <div class="radio"><input type="radio" id="w-div-3" name="w-div" value="Both Divisions"><label for="w-div-3">Both Divisions</label></div>
       </fieldset>
+      <div class="field full"><label for="w-bio">Short bio</label><textarea id="w-bio" placeholder="Tell us about yourself and your PDR experience" required></textarea></div>
       <p class="form-hint">Separate entry fees are required for each division.</p>
       <button class="btn btn-red" type="submit">Register Now</button>
     </form>
